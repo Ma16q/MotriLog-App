@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="text_secondary">#A9B4BE</color>
+    <color name="status_overdue">#EF9A9A</color>
+    <color name="status_soon">#FFB74D</color>
+    <color name="status_ok">#A5D6A7</color>
+    <color name="status_off">#9AA5AE</color>
+</resources>

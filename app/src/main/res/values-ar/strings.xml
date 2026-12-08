@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">موتري لوق</string>
+
+    <!-- Screen titles -->
+    <string name="title_add_vehicle">إضافة سيارة</string>
+    <string name="title_edit_vehicle">تعديل السيارة</string>
+    <string name="title_vehicle_details">السيارة</string>
+    <string name="title_add_record">إضافة صيانة</string>
+    <string name="title_edit_record">تعديل الصيانة</string>
+    <string name="title_reminders">التذكيرات</string>
+    <string name="title_add_reminder">إضافة تذكير</string>
+    <string name="title_edit_reminder">تعديل التذكير</string>
+    <string name="title_reports">التقارير</string>
+    <string name="title_settings">الإعدادات</string>
+
+    <!-- Common -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="clear">مسح</string>
+    <string name="amount_sar">%1$s ر.س</string>
+    <string name="amount_km">%1$s كم</string>
+    <plurals name="days">
+        <item quantity="zero">%d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+
+    <!-- Dashboard -->
+    <string name="spent_this_month">مصروف هذا الشهر</string>
+    <string name="spent_this_year">مصروف هذه السنة</string>
+    <string name="my_vehicles">سياراتي</string>
+    <string name="add_vehicle">إضافة سيارة</string>
+    <string name="empty_vehicles">لا توجد سيارات بعد.\nاضغط \"إضافة سيارة\" للبدء.</string>
+    <string name="next_reminder">القادم: %1$s – %2$s</string>
+    <string name="no_upcoming_reminders">لا توجد تذكيرات قادمة</string>
+
+    <!-- Vehicle form -->
+    <string name="hint_make">الشركة المصنعة (مثل تويوتا)</string>
+    <string name="hint_model">الموديل (مثل كامري)</string>
+    <string name="hint_year">سنة الصنع</string>
+    <string name="hint_plate">رقم اللوحة</string>
+    <string name="hint_color">اللون</string>
+    <string name="hint_odometer">عداد المسافة (كم)</string>
+    <string name="edit_vehicle">تعديل السيارة</string>
+    <string name="delete_vehicle_title">حذف السيارة؟</string>
+    <string name="delete_vehicle_message">سيتم أيضًا حذف كل الصيانات والتذكيرات وقراءات العداد الخاصة بها.</string>
+
+    <!-- Vehicle details -->
+    <string name="odometer_value">العداد: %1$s</string>
+    <string name="average_per_day">حوالي %1$s كم يوميًا</string>
+    <string name="average_unknown">متوسط المسافة اليومية: يحتاج قراءات عداد أكثر</string>
+    <string name="total_spent">إجمالي المصروف: %1$s</string>
+    <string name="update_odometer">تحديث العداد</string>
+    <string name="current_odometer_is">العداد الحالي: %1$s</string>
+    <string name="find_workshop">ورش قريبة</string>
+    <string name="map_query">ورشة صيانة سيارات</string>
+    <string name="service_history">سجل الصيانة</string>
+    <string name="add_service">إضافة صيانة</string>
+    <string name="empty_records">لم تُسجَّل أي صيانة بعد.</string>
+    <string name="receipt_attached">الفاتورة مرفقة</string>
+
+    <!-- Service record form -->
+    <string name="hint_service_type">نوع الصيانة</string>
+    <string name="hint_date">التاريخ</string>
+    <string name="hint_cost">التكلفة (ر.س)</string>
+    <string name="hint_workshop_name">اسم الورشة</string>
+    <string name="hint_workshop_phone">رقم الورشة</string>
+    <string name="hint_notes">ملاحظات</string>
+    <string name="take_receipt_photo">صورة الفاتورة</string>
+    <string name="call_workshop">اتصال بالورشة</string>
+    <string name="receipt_photo">صورة الفاتورة</string>
+    <string name="remind_next_service">ذكّرني بالصيانة القادمة</string>
+    <string name="reminder_hint_pick_type">اختر نوع الصيانة أولًا.</string>
+    <string name="reminder_hint_default">العمر الافتراضي: كل %1$s. يمكنك تغييره لاحقًا من التذكيرات.</string>
+    <string name="reminder_hint_existing">سيتم نقل التذكير الحالي لهذه الصيانة إلى الموعد القادم.</string>
+    <string name="reminder_hint_none">لا يوجد عمر افتراضي لهذا النوع من الصيانة.</string>
+    <string name="interval_km_or_days">%1$s أو %2$s</string>
+    <string name="reminder_updated">تم حفظ تذكير الصيانة القادمة</string>
+    <string name="delete_record_title">حذف الصيانة؟</string>
+    <string name="delete_record_message">سيتم حذف هذه الصيانة وصورة فاتورتها.</string>
+
+    <!-- Service types -->
+    <string name="st_oil_change">تغيير الزيت</string>
+    <string name="st_oil_filter">فلتر الزيت</string>
+    <string name="st_air_filter">فلتر الهواء</string>
+    <string name="st_ac_filter">فلتر المكيف</string>
+    <string name="st_tire_rotation">تدوير الكفرات</string>
+    <string name="st_tires">كفرات جديدة</string>
+    <string name="st_brake_pads">فحمات الفرامل</string>
+    <string name="st_battery">البطارية</string>
+    <string name="st_coolant">ماء الرديتر</string>
+    <string name="st_spark_plugs">البواجي</string>
+    <string name="st_transmission_oil">زيت القير</string>
+    <string name="st_repair">إصلاح</string>
+    <string name="st_other">أخرى</string>
+
+    <!-- Reminder types -->
+    <string name="rt_inspection">الفحص الدوري</string>
+    <string name="rt_registration">تجديد الاستمارة</string>
+    <string name="rt_insurance">تجديد التأمين</string>
+
+    <!-- Reminders -->
+    <string name="add_reminder">إضافة تذكير</string>
+    <string name="empty_reminders">لا توجد تذكيرات بعد.\nتُنشأ أيضًا عند تسجيل صيانة.</string>
+    <string name="due_on">موعدها %1$s</string>
+    <string name="due_at_km">موعدها عند %1$s</string>
+    <string name="estimated_date">(تقريبًا %1$s)</string>
+    <string name="estimate_needs_readings">(حدّث العداد لتقدير التاريخ)</string>
+    <string name="status_overdue">متأخر</string>
+    <string name="status_soon">قريبًا</string>
+    <string name="status_ok">في الموعد</string>
+    <string name="status_off">متوقف</string>
+    <string name="status_unknown">التاريخ غير معروف بعد</string>
+    <string name="mark_done">تم</string>
+    <string name="reminder_on_off">تشغيل أو إيقاف التذكير</string>
+    <string name="reminder_moved_next">تم النقل إلى الموعد القادم</string>
+    <string name="reminder_completed">اكتمل التذكير</string>
+
+    <!-- Reminder form -->
+    <string name="hint_vehicle">السيارة</string>
+    <string name="hint_reminder_for">التذكير لـ</string>
+    <string name="section_due">متى الموعد؟</string>
+    <string name="due_explanation">أدخل تاريخًا أو مسافة أو كليهما، ويُستخدم الأقرب. تذكيرات الوثائق تصل قبل الموعد بـ 7 أيام.</string>
+    <string name="hint_due_date">تاريخ الموعد</string>
+    <string name="hint_due_odometer">الموعد عند العداد (كم)</string>
+    <string name="section_repeat">التكرار بعد الإنجاز (اختياري)</string>
+    <string name="hint_repeat_days">كل … يوم</string>
+    <string name="hint_repeat_km">كل … كم</string>
+    <string name="delete_reminder_title">حذف التذكير؟</string>
+    <string name="delete_reminder_message">سيتم حذف هذا التذكير.</string>
+
+    <!-- Reports -->
+    <string name="all_vehicles">كل السيارات</string>
+    <string name="total_for_year">إجمالي السنة</string>
+    <string name="all_time_total">الإجمالي الكلي: %1$s</string>
+    <string name="hint_report_year">السنة</string>
+    <string name="by_month">حسب الشهر</string>
+    <string name="share_report">مشاركة التقرير</string>
+    <string name="report_header">موتري لوق – تقرير تكاليف الصيانة</string>
+    <string name="report_vehicle">السيارة: %1$s</string>
+    <string name="report_year">السنة: %1$s</string>
+    <string name="report_no_costs">لا توجد تكاليف مسجلة.</string>
+    <string name="report_total">الإجمالي: %1$s</string>
+
+    <!-- Settings -->
+    <string name="language">اللغة</string>
+    <string name="language_system">لغة الجوال</string>
+    <string name="odometer_reminder">تذكير العداد الشهري</string>
+    <string name="odometer_reminder_explanation">كل شهر يطلب منك التطبيق تحديث العداد، ليقدّر مواعيد الصيانات المعتمدة على المسافة.</string>
+    <string name="hint_day_of_month">يوم الشهر (1–28)</string>
+
+    <!-- Notifications -->
+    <string name="channel_name">تذكيرات الصيانة</string>
+    <string name="channel_description">تذكيرات الصيانة وتجديد الوثائق</string>
+    <string name="notification_title">%1$s – %2$s</string>
+    <string name="odometer_prompt_title">حدّث عداد سيارتك</string>
+    <string name="odometer_prompt_text">أدخل القراءة الحالية لتبقى التذكيرات دقيقة.</string>
+
+    <!-- Errors -->
+    <string name="error_required">مطلوب</string>
+    <string name="error_year">أدخل سنة بين 1950 و %1$d</string>
+    <string name="error_odometer_lower">يجب أن يكون أكبر من %1$s</string>
+    <string name="error_cost">أدخل التكلفة (0 أو أكثر)</string>
+    <string name="error_future_date">لا يمكن أن يكون التاريخ في المستقبل</string>
+    <string name="error_due_needed">أدخل تاريخ الموعد أو عداد الموعد</string>
+    <string name="error_phone_empty">أدخل رقم الورشة أولًا</string>
+    <string name="error_no_app">لا يوجد تطبيق لتنفيذ ذلك</string>
+    <string name="error_no_camera">لا يوجد تطبيق كاميرا</string>
+    <string name="error_add_vehicle_first">أضف سيارة أولًا</string>
+    <string name="error_day">أدخل يومًا من 1 إلى 28</string>
+</resources>

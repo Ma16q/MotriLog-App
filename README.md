@@ -1,0 +1,62 @@
+# MotriLog – Vehicle Maintenance & Expense Tracker
+
+CS 526 term project. Native Android app in Java.
+
+## Open and run
+
+1. Open the `MotriLog` folder in Android Studio (File > Open).
+2. Wait for Gradle sync, then press Run on an emulator or a phone (Android 8.0 / API 26 or newer).
+
+Build output goes to `%LOCALAPPDATA%\MotriLogBuild` instead of `app\build`, because OneDrive
+locks files in the build folder and breaks the build. The APK is at:
+
+`%LOCALAPPDATA%\MotriLogBuild\app\outputs\apk\debug\app-debug.apk`
+
+## Project structure (`app/src/main/java/com/motrilog/app`)
+
+| Package | Contents |
+|---|---|
+| `model` | `Vehicle`, `MaintenanceRecord`, `Reminder`, `OdometerReading` |
+| `data` | `DatabaseHelper` (SQLiteOpenHelper): 4 tables, CRUD and report queries |
+| `ui` | 8 Activities + 3 RecyclerView adapters + `BaseActivity` |
+| `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
+| `util` | `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
+
+## Activities
+
+| Activity | Purpose |
+|---|---|
+| `MainActivity` | Dashboard: month/year cost, vehicle list, next reminder |
+| `AddEditVehicleActivity` | Add / edit / delete a vehicle |
+| `VehicleDetailsActivity` | Vehicle info, service history, update odometer, find workshops (map) |
+| `AddEditRecordActivity` | Add / edit a service, receipt photo (camera), call workshop (dialer) |
+| `RemindersActivity` | Reminders list, on/off switch, "Done" moves to next due date |
+| `AddEditReminderActivity` | Date and/or mileage reminder with repeat interval |
+| `ReportsActivity` | Monthly costs per vehicle and year, share report |
+| `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day |
+
+## Implicit Intents
+
+- Camera: `MediaStore.ACTION_IMAGE_CAPTURE` (via `ActivityResultContracts.TakePicture`) + `FileProvider`
+- Dialer: `Intent.ACTION_DIAL` with `tel:`
+- Map: `Intent.ACTION_VIEW` with `geo:0,0?q=...`
+- Share: `Intent.ACTION_SEND` (`text/plain`) with a chooser
+- View receipt: `Intent.ACTION_VIEW` on the photo
+
+## How reminders work
+
+- A reminder is due on a date, at an odometer value, or both (the earlier one wins).
+- For mileage, the due date is estimated from the average km per day
+  (oldest and newest rows in `odometer_readings`).
+- `ReminderScheduler` sets one AlarmManager alarm per active reminder (9:00 on the due day;
+  7 days early for inspection, registration and insurance).
+- `ReminderReceiver` shows the notification; `BootReceiver` reschedules after a restart.
+- `ReminderCheckService` runs daily to update the estimates and send the monthly
+  "update your odometer" notification.
+- Logging a service with "Remind me about the next service" ticked moves that service's
+  reminder forward, or creates one from the default life span in `ServiceTypes`.
+
+## Quick test of a notification
+
+Add a reminder for **Insurance renewal** with today's date: the notification appears within
+seconds (documents are notified 7 days before the due date).

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#1E4E79</color>
+    <color name="brand_primary_dark">#143654</color>
+    <color name="brand_accent">#F28C28</color>
+    <color name="text_secondary">#5F6B76</color>
+    <color name="status_overdue">#C62828</color>
+    <color name="status_soon">#E65100</color>
+    <color name="status_ok">#2E7D32</color>
+    <color name="status_off">#78858F</color>
+    <color name="launcher_background">#1E4E79</color>
+</resources>

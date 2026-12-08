@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MotriLog</string>
+
+    <!-- Screen titles -->
+    <string name="title_add_vehicle">Add vehicle</string>
+    <string name="title_edit_vehicle">Edit vehicle</string>
+    <string name="title_vehicle_details">Vehicle</string>
+    <string name="title_add_record">Add service</string>
+    <string name="title_edit_record">Edit service</string>
+    <string name="title_reminders">Reminders</string>
+    <string name="title_add_reminder">Add reminder</string>
+    <string name="title_edit_reminder">Edit reminder</string>
+    <string name="title_reports">Reports</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="clear">Clear</string>
+    <string name="amount_sar">%1$s SAR</string>
+    <string name="amount_km">%1$s km</string>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Dashboard -->
+    <string name="spent_this_month">Spent this month</string>
+    <string name="spent_this_year">Spent this year</string>
+    <string name="my_vehicles">My vehicles</string>
+    <string name="add_vehicle">Add vehicle</string>
+    <string name="empty_vehicles">No vehicles yet.\nTap \"Add vehicle\" to start.</string>
+    <string name="next_reminder">Next: %1$s – %2$s</string>
+    <string name="no_upcoming_reminders">No upcoming reminders</string>
+
+    <!-- Vehicle form -->
+    <string name="hint_make">Make (e.g. Toyota)</string>
+    <string name="hint_model">Model (e.g. Camry)</string>
+    <string name="hint_year">Year</string>
+    <string name="hint_plate">Plate number</string>
+    <string name="hint_color">Colour</string>
+    <string name="hint_odometer">Odometer (km)</string>
+    <string name="edit_vehicle">Edit vehicle</string>
+    <string name="delete_vehicle_title">Delete vehicle?</string>
+    <string name="delete_vehicle_message">All its services, reminders and odometer readings will also be deleted.</string>
+
+    <!-- Vehicle details -->
+    <string name="odometer_value">Odometer: %1$s</string>
+    <string name="average_per_day">About %1$s km per day</string>
+    <string name="average_unknown">Average daily distance: needs more odometer readings</string>
+    <string name="total_spent">Total spent: %1$s</string>
+    <string name="update_odometer">Update odometer</string>
+    <string name="current_odometer_is">Current odometer: %1$s</string>
+    <string name="find_workshop">Find workshop</string>
+    <string name="map_query">car repair workshop</string>
+    <string name="service_history">Service history</string>
+    <string name="add_service">Add service</string>
+    <string name="empty_records">No services logged yet.</string>
+    <string name="receipt_attached">Receipt attached</string>
+
+    <!-- Service record form -->
+    <string name="hint_service_type">Service type</string>
+    <string name="hint_date">Date</string>
+    <string name="hint_cost">Cost (SAR)</string>
+    <string name="hint_workshop_name">Workshop name</string>
+    <string name="hint_workshop_phone">Workshop phone</string>
+    <string name="hint_notes">Notes</string>
+    <string name="take_receipt_photo">Receipt photo</string>
+    <string name="call_workshop">Call workshop</string>
+    <string name="receipt_photo">Receipt photo</string>
+    <string name="remind_next_service">Remind me about the next service</string>
+    <string name="reminder_hint_pick_type">Choose a service type first.</string>
+    <string name="reminder_hint_default">Default life span: every %1$s. You can change it later in Reminders.</string>
+    <string name="reminder_hint_existing">The existing reminder for this service will move to the next due date.</string>
+    <string name="reminder_hint_none">This service type has no default life span.</string>
+    <string name="interval_km_or_days">%1$s or %2$s</string>
+    <string name="reminder_updated">Next service reminder saved</string>
+    <string name="delete_record_title">Delete service?</string>
+    <string name="delete_record_message">This service and its receipt photo will be deleted.</string>
+
+    <!-- Service types -->
+    <string name="st_oil_change">Oil change</string>
+    <string name="st_oil_filter">Oil filter</string>
+    <string name="st_air_filter">Air filter</string>
+    <string name="st_ac_filter">A/C filter</string>
+    <string name="st_tire_rotation">Tire rotation</string>
+    <string name="st_tires">New tires</string>
+    <string name="st_brake_pads">Brake pads</string>
+    <string name="st_battery">Battery</string>
+    <string name="st_coolant">Coolant</string>
+    <string name="st_spark_plugs">Spark plugs</string>
+    <string name="st_transmission_oil">Transmission oil</string>
+    <string name="st_repair">Repair</string>
+    <string name="st_other">Other</string>
+
+    <!-- Reminder types -->
+    <string name="rt_inspection">Periodic technical inspection</string>
+    <string name="rt_registration">Vehicle registration renewal</string>
+    <string name="rt_insurance">Insurance renewal</string>
+
+    <!-- Reminders -->
+    <string name="add_reminder">Add reminder</string>
+    <string name="empty_reminders">No reminders yet.\nThey are also created when you log a service.</string>
+    <string name="due_on">Due on %1$s</string>
+    <string name="due_at_km">Due at %1$s</string>
+    <string name="estimated_date">(about %1$s)</string>
+    <string name="estimate_needs_readings">(update the odometer to estimate the date)</string>
+    <string name="status_overdue">Overdue</string>
+    <string name="status_soon">Due soon</string>
+    <string name="status_ok">On track</string>
+    <string name="status_off">Off</string>
+    <string name="status_unknown">Date not known yet</string>
+    <string name="mark_done">Done</string>
+    <string name="reminder_on_off">Reminder on or off</string>
+    <string name="reminder_moved_next">Moved to the next due date</string>
+    <string name="reminder_completed">Reminder completed</string>
+
+    <!-- Reminder form -->
+    <string name="hint_vehicle">Vehicle</string>
+    <string name="hint_reminder_for">Reminder for</string>
+    <string name="section_due">When is it due?</string>
+    <string name="due_explanation">Enter a date, a mileage, or both. The earlier one is used. Document reminders are sent 7 days early.</string>
+    <string name="hint_due_date">Due date</string>
+    <string name="hint_due_odometer">Due at odometer (km)</string>
+    <string name="section_repeat">Repeat after it is done (optional)</string>
+    <string name="hint_repeat_days">Every … days</string>
+    <string name="hint_repeat_km">Every … km</string>
+    <string name="delete_reminder_title">Delete reminder?</string>
+    <string name="delete_reminder_message">This reminder will be deleted.</string>
+
+    <!-- Reports -->
+    <string name="all_vehicles">All vehicles</string>
+    <string name="total_for_year">Total for the year</string>
+    <string name="all_time_total">All time: %1$s</string>
+    <string name="hint_report_year">Year</string>
+    <string name="by_month">By month</string>
+    <string name="share_report">Share report</string>
+    <string name="report_header">MotriLog – maintenance cost report</string>
+    <string name="report_vehicle">Vehicle: %1$s</string>
+    <string name="report_year">Year: %1$s</string>
+    <string name="report_no_costs">No costs recorded.</string>
+    <string name="report_total">Total: %1$s</string>
+
+    <!-- Settings -->
+    <string name="language">Language</string>
+    <string name="language_system">Phone language</string>
+    <string name="odometer_reminder">Monthly odometer reminder</string>
+    <string name="odometer_reminder_explanation">Each month the app asks you to update the odometer, so it can estimate when mileage-based services are due.</string>
+    <string name="hint_day_of_month">Day of the month (1–28)</string>
+
+    <!-- Notifications -->
+    <string name="channel_name">Maintenance reminders</string>
+    <string name="channel_description">Service and document renewal reminders</string>
+    <string name="notification_title">%1$s – %2$s</string>
+    <string name="odometer_prompt_title">Update your odometer</string>
+    <string name="odometer_prompt_text">Enter the current reading so your reminders stay accurate.</string>
+
+    <!-- Errors -->
+    <string name="error_required">Required</string>
+    <string name="error_year">Enter a year between 1950 and %1$d</string>
+    <string name="error_odometer_lower">Must be higher than %1$s</string>
+    <string name="error_cost">Enter the cost (0 or more)</string>
+    <string name="error_future_date">The date cannot be in the future</string>
+    <string name="error_due_needed">Enter a due date or a due odometer</string>
+    <string name="error_phone_empty">Enter the workshop phone first</string>
+    <string name="error_no_app">No app found to do this</string>
+    <string name="error_no_camera">No camera app found</string>
+    <string name="error_add_vehicle_first">Add a vehicle first</string>
+    <string name="error_day">Enter a day from 1 to 28</string>
+</resources>

@@ -1,0 +1,113 @@
+package com.motrilog.app.ui;
+
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Menu;
+import android.view.MenuItem;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.motrilog.app.R;
+import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.databinding.ActivityAddEditVehicleBinding;
+import com.motrilog.app.model.Reminder;
+import com.motrilog.app.model.Vehicle;
+import com.motrilog.app.reminder.ReminderScheduler;
+import com.motrilog.app.util.DateUtils;
+import com.motrilog.app.util.Format;
+
+/** Form to add a new vehicle or edit an existing one. */
+public class AddEditVehicleActivity extends BaseActivity {
+
+    private ActivityAddEditVehicleBinding b;
+    private DatabaseHelper db;
+    private Vehicle vehicle; // null when adding
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        b = ActivityAddEditVehicleBinding.inflate(getLayoutInflater());
+        setContentView(b.getRoot());
+        db = DatabaseHelper.getInstance(this);
+
+        long id = getIntent().getLongExtra(EXTRA_VEHICLE_ID, -1);
+        if (id > 0) vehicle = db.getVehicle(id);
+        enableUp(vehicle == null ? R.string.title_add_vehicle : R.string.title_edit_vehicle);
+
+        if (vehicle != null && savedInstanceState == null) {
+            b.etMake.setText(vehicle.make);
+            b.etModel.setText(vehicle.model);
+            b.etYear.setText(vehicle.year > 0 ? String.valueOf(vehicle.year) : "");
+            b.etPlate.setText(vehicle.plateNumber);
+            b.etColor.setText(vehicle.color);
+            b.etOdometer.setText(Format.plain(vehicle.currentOdometer));
+        }
+        b.btnSave.setOnClickListener(v -> save());
+    }
+
+    private void save() {
+        String make = text(b.etMake.getText());
+        String model = text(b.etModel.getText());
+        long year = Format.parseLong(b.etYear.getText());
+        long odometer = Format.parseLong(b.etOdometer.getText());
+        int maxYear = DateUtils.today().getYear() + 1;
+
+        b.tilMake.setError(TextUtils.isEmpty(make) ? getString(R.string.error_required) : null);
+        b.tilModel.setError(TextUtils.isEmpty(model) ? getString(R.string.error_required) : null);
+        boolean yearOk = text(b.etYear.getText()).isEmpty() || (year >= 1950 && year <= maxYear);
+        b.tilYear.setError(yearOk ? null : getString(R.string.error_year, maxYear));
+        boolean odoOk = vehicle == null || odometer >= vehicle.currentOdometer;
+        b.tilOdometer.setError(odoOk ? null
+                : getString(R.string.error_odometer_lower, Format.km(this, vehicle.currentOdometer)));
+        if (TextUtils.isEmpty(make) || TextUtils.isEmpty(model) || !yearOk || !odoOk) return;
+
+        Vehicle v = vehicle != null ? vehicle : new Vehicle();
+        v.make = make;
+        v.model = model;
+        v.year = (int) year;
+        v.plateNumber = text(b.etPlate.getText());
+        v.color = text(b.etColor.getText());
+        v.currentOdometer = odometer;
+        if (vehicle == null) {
+            db.insertVehicle(v);
+        } else {
+            db.updateVehicle(v);
+            ReminderScheduler.scheduleAll(this); // mileage estimates may change
+        }
+        finish();
+    }
+
+    private void confirmDelete() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.delete_vehicle_title)
+                .setMessage(R.string.delete_vehicle_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (d, w) -> {
+                    for (Reminder r : db.getRemindersForVehicle(vehicle.id)) {
+                        ReminderScheduler.cancel(this, r.id);
+                    }
+                    db.deleteVehicle(vehicle.id);
+                    setResult(RESULT_FIRST_USER); // tells VehicleDetailsActivity to close
+                    finish();
+                })
+                .show();
+    }
+
+    private static String text(CharSequence s) {
+        return s == null ? "" : s.toString().trim();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        if (vehicle != null) getMenuInflater().inflate(R.menu.menu_delete, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_delete) {
+            confirmDelete();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+}
