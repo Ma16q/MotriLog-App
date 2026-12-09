@@ -12,18 +12,26 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.motrilog.app.R;
+import com.motrilog.app.util.AppExecutors;
 
-/** Shared helpers for the app's screens: toolbar, system bar insets and the back arrow. */
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/** Shared helpers for the app's screens: toolbar, loading bar, system bar insets and the back arrow. */
 public abstract class BaseActivity extends AppCompatActivity {
 
     public static final String EXTRA_VEHICLE_ID = "vehicle_id";
     public static final String EXTRA_RECORD_ID = "record_id";
     public static final String EXTRA_REMINDER_ID = "reminder_id";
 
+    private LinearProgressIndicator loadingBar;
+    private int runningLoads;
+
     /**
-     * Puts a toolbar above the screen's layout. Since Android 15 apps draw behind the
-     * status and navigation bars, so the toolbar and content are padded by their size.
+     * Puts a toolbar (with a loading bar) above the screen's layout. Since Android 15 apps
+     * draw behind the status and navigation bars, so the toolbar and content are padded by their size.
      */
     @Override
     public void setContentView(View content) {
@@ -31,8 +39,10 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        MaterialToolbar toolbar = (MaterialToolbar) getLayoutInflater().inflate(R.layout.view_toolbar, root, false);
-        root.addView(toolbar);
+        View appBar = getLayoutInflater().inflate(R.layout.view_toolbar, root, false);
+        MaterialToolbar toolbar = appBar.findViewById(R.id.toolbar);
+        loadingBar = appBar.findViewById(R.id.loadingBar);
+        root.addView(appBar);
         root.addView(content, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         super.setContentView(root);
         setSupportActionBar(toolbar);
@@ -45,6 +55,25 @@ public abstract class BaseActivity extends AppCompatActivity {
             root.setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom));
             return WindowInsetsCompat.CONSUMED;
         });
+    }
+
+    /**
+     * Loads data on the background thread while the loading bar is shown,
+     * then passes the result to onLoaded on the UI thread.
+     */
+    protected <T> void loadInBackground(Supplier<T> work, Consumer<T> onLoaded) {
+        setLoading(true);
+        AppExecutors.load(work, result -> {
+            setLoading(false);
+            if (!isFinishing() && !isDestroyed()) onLoaded.accept(result);
+        });
+    }
+
+    private void setLoading(boolean loading) {
+        runningLoads += loading ? 1 : -1;
+        if (loadingBar == null) return;
+        if (runningLoads > 0) loadingBar.show();
+        else loadingBar.hide();
     }
 
     /** Shows the back arrow in the toolbar. */

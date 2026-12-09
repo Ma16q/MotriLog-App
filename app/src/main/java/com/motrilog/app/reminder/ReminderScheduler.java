@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.model.Reminder;
 
 import java.time.LocalDate;
@@ -24,18 +25,18 @@ public final class ReminderScheduler {
     public static void scheduleAll(Context c) {
         DatabaseHelper db = DatabaseHelper.getInstance(c);
         for (Reminder r : db.getAllReminders()) {
-            schedule(c, r, db.getAverageDailyKm(r.vehicleId));
+            schedule(c, r, db.getDrivingStats(r.vehicleId));
         }
     }
 
-    public static void schedule(Context c, Reminder r, double avgKmPerDay) {
+    public static void schedule(Context c, Reminder r, DrivingStats stats) {
         cancel(c, r.id);
         if (!r.active || r.notified) return;
 
-        LocalDate due = ReminderLogic.dueDate(r, avgKmPerDay);
-        if (due == null) return;
+        LocalDate when = ReminderLogic.notifyDate(r, stats);
+        if (when == null) return;
 
-        long trigger = ReminderLogic.notifyDate(r, due).atTime(NOTIFY_HOUR, 0)
+        long trigger = when.atTime(NOTIFY_HOUR, 0)
                 .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         long now = System.currentTimeMillis();
         if (trigger < now) trigger = now + 5_000; // missed (e.g. phone was off): show it now

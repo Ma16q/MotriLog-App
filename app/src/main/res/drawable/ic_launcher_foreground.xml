@@ -1,13 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MotriLog logo: an odometer gauge (service progress in orange), its needle, and a car. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Gauge track -->
+    <path
+        android:pathData="M38.44,67.56 A22,22 0 1,1 69.56,67.56"
+        android:strokeWidth="5"
+        android:strokeColor="#59FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Progress part of the gauge -->
+    <path
+        android:pathData="M38.44,67.56 A22,22 0 0,1 65,32.95"
+        android:strokeWidth="5"
+        android:strokeColor="#F28C28"
+        android:strokeLineCap="round" />
+
+    <!-- Needle and pivot -->
+    <path
+        android:pathData="M54,52 L61.5,39"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,52 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+
+    <!-- Car -->
     <group
-        android:scaleX="2.5"
-        android:scaleY="2.5"
-        android:translateX="24"
-        android:translateY="24">
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="45.6"
+        android:translateY="60.9">
         <path
             android:fillColor="#FFFFFF"
             android:pathData="M18.92,6.01C18.72,5.42 18.16,5 17.5,5h-11c-0.66,0 -1.21,0.42 -1.42,1.01L3,12v8c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h12v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-8l-2.08,-5.99zM6.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5S5.67,13 6.5,13s1.5,0.67 1.5,1.5S7.33,16 6.5,16zM17.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5s0.67,-1.5 1.5,-1.5 1.5,0.67 1.5,1.5 -0.67,1.5 -1.5,1.5zM5,11l1.5,-4.5h11L19,11L5,11z" />

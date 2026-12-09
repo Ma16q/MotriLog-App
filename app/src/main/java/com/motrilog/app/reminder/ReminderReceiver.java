@@ -21,7 +21,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 DatabaseHelper db = DatabaseHelper.getInstance(app);
                 Reminder r = db.getReminder(id);
                 if (r != null && r.active && !r.notified) {
-                    NotificationHelper.showReminder(app, r, db.getAverageDailyKm(r.vehicleId));
+                    NotificationHelper.showReminder(app, r, db.getDrivingStats(r.vehicleId));
                     db.setReminderNotified(id, true);
                 }
             } finally {

@@ -1,5 +1,6 @@
 package com.motrilog.app.ui;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -9,10 +10,12 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ActivityRemindersBinding;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.reminder.ReminderLogic;
 import com.motrilog.app.reminder.ReminderScheduler;
+import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 
 import java.time.LocalDate;
@@ -29,6 +32,12 @@ public class RemindersActivity extends BaseActivity implements ReminderAdapter.L
     private DatabaseHelper db;
     private ReminderAdapter adapter;
     private long vehicleId; // -1 = all vehicles
+
+    /** The list and each vehicle's driving stats, read on the background thread. */
+    private static class Data {
+        List<Reminder> reminders;
+        final Map<Long, DrivingStats> stats = new HashMap<>();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,21 +65,25 @@ public class RemindersActivity extends BaseActivity implements ReminderAdapter.L
     }
 
     private void load() {
-        List<Reminder> list = vehicleId > 0 ? db.getRemindersForVehicle(vehicleId) : db.getAllReminders();
-        Map<Long, Double> avg = new HashMap<>();
-        for (Reminder r : list) {
-            if (!avg.containsKey(r.vehicleId)) avg.put(r.vehicleId, db.getAverageDailyKm(r.vehicleId));
-        }
-        // Active first, then by due date (unknown dates last).
-        List<Reminder> sorted = new ArrayList<>(list);
-        LocalDate far = LocalDate.of(9999, 1, 1);
-        sorted.sort(Comparator.<Reminder, Boolean>comparing(r -> !r.active)
-                .thenComparing(r -> {
-                    LocalDate d = ReminderLogic.dueDate(r, avg.get(r.vehicleId));
-                    return d != null ? d : far;
-                }));
-        adapter.setItems(sorted, avg);
-        b.tvEmpty.setVisibility(sorted.isEmpty() ? View.VISIBLE : View.GONE);
+        loadInBackground(() -> {
+            Data d = new Data();
+            List<Reminder> list = vehicleId > 0 ? db.getRemindersForVehicle(vehicleId) : db.getAllReminders();
+            for (Reminder r : list) {
+                if (!d.stats.containsKey(r.vehicleId)) d.stats.put(r.vehicleId, db.getDrivingStats(r.vehicleId));
+            }
+            // Active first, then by due date (unknown dates last).
+            LocalDate far = LocalDate.of(9999, 1, 1);
+            d.reminders = new ArrayList<>(list);
+            d.reminders.sort(Comparator.<Reminder, Boolean>comparing(r -> !r.active)
+                    .thenComparing(r -> {
+                        LocalDate due = ReminderLogic.dueDate(r, d.stats.get(r.vehicleId));
+                        return due != null ? due : far;
+                    }));
+            return d;
+        }, d -> {
+            adapter.setItems(d.reminders, d.stats);
+            b.tvEmpty.setVisibility(d.reminders.isEmpty() ? View.VISIBLE : View.GONE);
+        });
     }
 
     @Override
@@ -84,23 +97,33 @@ public class RemindersActivity extends BaseActivity implements ReminderAdapter.L
     public void onActiveChanged(Reminder r, boolean active) {
         r.active = active;
         r.notified = false;
-        db.updateReminder(r);
-        ReminderScheduler.schedule(this, r, db.getAverageDailyKm(r.vehicleId));
-        b.recyclerReminders.post(this::load);
+        save(r);
     }
 
     /** The service was done / the document was renewed: move to the next due date or switch off. */
     @Override
     public void onDone(Reminder r) {
-        if (r.repeatDays == 0 && r.repeatKm == 0) {
-            r.active = false;
-        } else {
-            ReminderLogic.advance(r, DateUtils.today(), r.vehicleOdometer);
-        }
-        db.updateReminder(r);
-        ReminderScheduler.schedule(this, r, db.getAverageDailyKm(r.vehicleId));
-        Toast.makeText(this, r.active ? R.string.reminder_moved_next : R.string.reminder_completed,
-                Toast.LENGTH_SHORT).show();
+        Context app = getApplicationContext();
+        AppExecutors.db(() -> {
+            if (r.repeatDays == 0 && r.repeatKm == 0) {
+                r.active = false;
+            } else {
+                ReminderLogic.advance(r, DateUtils.today(), db.getDrivingStats(r.vehicleId).estimatedOdometer());
+            }
+            db.updateReminder(r);
+            ReminderScheduler.schedule(app, r, db.getDrivingStats(r.vehicleId));
+            AppExecutors.main(() -> Toast.makeText(app, r.active ? R.string.reminder_moved_next
+                    : R.string.reminder_completed, Toast.LENGTH_SHORT).show());
+        });
         load();
+    }
+
+    private void save(Reminder r) {
+        Context app = getApplicationContext();
+        AppExecutors.db(() -> {
+            db.updateReminder(r);
+            ReminderScheduler.schedule(app, r, db.getDrivingStats(r.vehicleId));
+        });
+        b.recyclerReminders.post(this::load);
     }
 }

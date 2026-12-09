@@ -19,10 +19,12 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ActivityVehicleDetailsBinding;
 import com.motrilog.app.model.MaintenanceRecord;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
+import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
 
@@ -77,24 +79,52 @@ public class VehicleDetailsActivity extends BaseActivity {
         load();
     }
 
+    /** Everything this screen shows, read on the background thread. */
+    private static class Details {
+        Vehicle vehicle;
+        DrivingStats stats;
+        double total;
+        List<MaintenanceRecord> records;
+    }
+
     private void load() {
-        vehicle = db.getVehicle(vehicleId);
+        loadInBackground(() -> {
+            Details d = new Details();
+            d.vehicle = db.getVehicle(vehicleId);
+            if (d.vehicle == null) return d;
+            d.stats = db.getDrivingStats(vehicleId);
+            d.total = db.getTotalCost(vehicleId);
+            d.records = db.getRecordsForVehicle(vehicleId);
+            return d;
+        }, this::show);
+    }
+
+    private void show(Details d) {
+        vehicle = d.vehicle;
         if (vehicle == null) {
             finish();
             return;
         }
         b.tvVehicleName.setText(vehicle.displayName());
         b.tvPlate.setText(vehicle.plateNumber);
-        b.tvOdometer.setText(getString(R.string.odometer_value, Format.km(this, vehicle.currentOdometer)));
-        double avg = db.getAverageDailyKm(vehicleId);
-        b.tvAverage.setText(avg > 0
-                ? getString(R.string.average_per_day, String.format(Locale.getDefault(), "%.0f", avg))
-                : getString(R.string.average_unknown));
-        b.tvTotalCost.setText(getString(R.string.total_spent, Format.money(this, db.getTotalCost(vehicleId))));
+        String odo = getString(R.string.odometer_value, Format.km(this, vehicle.currentOdometer));
+        if (d.stats.lastReadingDate != null) odo += " (" + DateUtils.display(d.stats.lastReadingDate) + ")";
+        b.tvOdometer.setText(odo);
 
-        List<MaintenanceRecord> records = db.getRecordsForVehicle(vehicleId);
-        adapter.setItems(records);
-        b.tvEmpty.setVisibility(records.isEmpty() ? View.VISIBLE : View.GONE);
+        if (d.stats.hasRate()) {
+            String rate = String.format(Locale.getDefault(), "%.0f", d.stats.kmPerDay);
+            String text = getString(d.stats.measured ? R.string.average_measured : R.string.average_from_estimate, rate);
+            long estimated = d.stats.estimatedOdometer();
+            if (estimated > vehicle.currentOdometer) {
+                text += "\n" + getString(R.string.odometer_estimated_today, Format.km(this, estimated));
+            }
+            b.tvAverage.setText(text);
+        } else {
+            b.tvAverage.setText(R.string.average_unknown);
+        }
+        b.tvTotalCost.setText(getString(R.string.total_spent, Format.money(this, d.total)));
+        adapter.setItems(d.records);
+        b.tvEmpty.setVisibility(d.records.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void showOdometerDialog() {
@@ -118,9 +148,13 @@ public class VehicleDetailsActivity extends BaseActivity {
                                 Format.km(this, vehicle.currentOdometer)), Toast.LENGTH_LONG).show();
                         return;
                     }
-                    db.addOdometerReading(vehicleId, value, DateUtils.today().toString());
-                    ReminderScheduler.scheduleAll(this); // new average changes estimated dates
-                    load();
+                    // Save on the background thread; the new reading changes the estimated due dates.
+                    android.content.Context app = getApplicationContext();
+                    AppExecutors.db(() -> {
+                        db.addOdometerReading(vehicleId, value, DateUtils.today().toString());
+                        ReminderScheduler.scheduleAll(app);
+                    });
+                    load(); // queued after the save on the same thread
                 })
                 .show();
     }

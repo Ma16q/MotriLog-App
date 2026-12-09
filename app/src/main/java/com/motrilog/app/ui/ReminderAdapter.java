@@ -10,16 +10,16 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.motrilog.app.R;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ItemReminderBinding;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.reminder.ReminderLogic;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Reminders list with status colour, on/off switch and a "Done" button. */
+/** Reminders list with status, progress of the interval, on/off switch and a "Done" button. */
 public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.Holder> {
 
     public interface Listener {
@@ -31,17 +31,17 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.Holder
     }
 
     private final List<Reminder> reminders = new ArrayList<>();
-    private Map<Long, Double> avgKmByVehicle;
+    private Map<Long, DrivingStats> statsByVehicle;
     private final Listener listener;
 
     public ReminderAdapter(Listener listener) {
         this.listener = listener;
     }
 
-    public void setItems(List<Reminder> items, Map<Long, Double> avgKmByVehicle) {
+    public void setItems(List<Reminder> items, Map<Long, DrivingStats> statsByVehicle) {
         reminders.clear();
         reminders.addAll(items);
-        this.avgKmByVehicle = avgKmByVehicle;
+        this.statsByVehicle = statsByVehicle;
         notifyDataSetChanged();
     }
 
@@ -55,39 +55,28 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.Holder
     public void onBindViewHolder(@NonNull Holder h, int position) {
         Context c = h.itemView.getContext();
         Reminder r = reminders.get(position);
-        double avg = avgKmByVehicle.getOrDefault(r.vehicleId, 0.0);
-        LocalDate due = ReminderLogic.dueDate(r, avg);
+        DrivingStats s = statsByVehicle.get(r.vehicleId);
 
         h.b.tvTitle.setText(ReminderLogic.label(c, r));
         h.b.tvVehicle.setText(r.vehicleName);
-        h.b.tvDue.setText(ReminderLogic.describeDue(c, r, avg));
+        h.b.tvDue.setText(ReminderLogic.describeDue(c, r, s));
 
-        int textRes;
-        int colorRes;
-        if (!r.active) {
-            textRes = R.string.status_off;
-            colorRes = R.color.status_off;
-        } else {
-            switch (ReminderLogic.status(r, due)) {
-                case ReminderLogic.STATUS_OVERDUE:
-                    textRes = R.string.status_overdue;
-                    colorRes = R.color.status_overdue;
-                    break;
-                case ReminderLogic.STATUS_SOON:
-                    textRes = R.string.status_soon;
-                    colorRes = R.color.status_soon;
-                    break;
-                case ReminderLogic.STATUS_OK:
-                    textRes = R.string.status_ok;
-                    colorRes = R.color.status_ok;
-                    break;
-                default:
-                    textRes = R.string.status_unknown;
-                    colorRes = R.color.status_off;
-            }
-        }
-        h.b.tvStatus.setText(textRes);
+        int status = r.active ? ReminderLogic.status(r, s) : -1;
+        int colorRes = r.active ? StatusColors.color(status) : R.color.status_off;
+        h.b.tvStatus.setText(r.active ? StatusColors.label(status) : R.string.status_off);
         h.b.tvStatus.setTextColor(ContextCompat.getColor(c, colorRes));
+
+        int percent = r.active ? ReminderLogic.percentUsed(r, s) : -1;
+        if (percent >= 0) {
+            h.b.progressInterval.setVisibility(View.VISIBLE);
+            h.b.tvPercent.setVisibility(View.VISIBLE);
+            h.b.progressInterval.setProgressCompat(percent, false);
+            h.b.progressInterval.setIndicatorColor(ContextCompat.getColor(c, colorRes));
+            h.b.tvPercent.setText(c.getString(R.string.percent_used, percent));
+        } else {
+            h.b.progressInterval.setVisibility(View.GONE);
+            h.b.tvPercent.setVisibility(View.GONE);
+        }
 
         h.b.switchActive.setOnCheckedChangeListener(null);
         h.b.switchActive.setChecked(r.active);

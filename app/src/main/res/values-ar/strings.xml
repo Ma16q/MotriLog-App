@@ -53,7 +53,12 @@
     <!-- Vehicle details -->
     <string name="odometer_value">العداد: %1$s</string>
     <string name="average_per_day">حوالي %1$s كم يوميًا</string>
-    <string name="average_unknown">متوسط المسافة اليومية: يحتاج قراءات عداد أكثر</string>
+    <string name="average_unknown">أضف مسافتك الشهرية (تعديل السيارة) أو حدّث العداد لتقدير المواعيد</string>
+    <string name="average_measured">حوالي %1$s كم يوميًا (من قراءات العداد)</string>
+    <string name="average_from_estimate">حوالي %1$s كم يوميًا (من تقديرك الشهري)</string>
+    <string name="odometer_estimated_today">≈ %1$s اليوم (تقديري)</string>
+    <string name="hint_monthly_km">كم كيلو تمشي تقريبًا في الشهر؟ (اختياري)</string>
+    <string name="helper_monthly_km">يُستخدم لتقدير المواعيد إلى أن تتوفر قراءات عداد لمدة أسبوعين.</string>
     <string name="total_spent">إجمالي المصروف: %1$s</string>
     <string name="update_odometer">تحديث العداد</string>
     <string name="current_odometer_is">العداد الحالي: %1$s</string>
@@ -109,6 +114,9 @@
     <string name="empty_reminders">لا توجد تذكيرات بعد.\nتُنشأ أيضًا عند تسجيل صيانة.</string>
     <string name="due_on">موعدها %1$s</string>
     <string name="due_at_km">موعدها عند %1$s</string>
+    <string name="km_left">باقي ≈ %1$s</string>
+    <string name="km_passed">متأخر %1$s</string>
+    <string name="percent_used">مُستهلك ٪%1$d</string>
     <string name="estimated_date">(تقريبًا %1$s)</string>
     <string name="estimate_needs_readings">(حدّث العداد لتقدير التاريخ)</string>
     <string name="status_overdue">متأخر</string>

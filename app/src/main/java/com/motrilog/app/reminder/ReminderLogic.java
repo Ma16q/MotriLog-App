@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
@@ -13,13 +14,18 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/** Due-date calculations for date-based and mileage-based reminders. */
+/** Due dates, km left and progress for date-based and mileage-based reminders. */
 public final class ReminderLogic {
 
     /** Documents (inspection, registration, insurance) are notified this many days early. */
     public static final int DOCUMENT_LEAD_DAYS = 7;
-    /** A reminder is "due soon" when it is due within this many days. */
+    /** Mileage services are notified when about this many km are left. */
+    public static final int KM_WARNING = 500;
+    /** Date-based services are notified this many days early. */
+    public static final int SERVICE_LEAD_DAYS = 3;
+    /** "Due soon" thresholds. */
     public static final int SOON_DAYS = 14;
+    public static final int SOON_KM = 1000;
 
     public static final int STATUS_UNKNOWN = 0;
     public static final int STATUS_OK = 1;
@@ -30,39 +36,61 @@ public final class ReminderLogic {
     }
 
     /**
-     * The date the reminder is due. For a mileage reminder the date is estimated:
-     * today + (due odometer - current odometer) / average km per day.
-     * When both a date and a mileage are set, the earlier one wins.
+     * The date the reminder is due. A mileage reminder's date is estimated from the
+     * driving rate. When both a date and a mileage are set, the earlier one wins.
      * Returns null if it cannot be calculated yet.
      */
-    public static LocalDate dueDate(Reminder r, double avgKmPerDay) {
+    public static LocalDate dueDate(Reminder r, DrivingStats s) {
         LocalDate byDate = DateUtils.parse(r.dueDate);
-        LocalDate byKm = null;
-        if (r.dueOdometer > 0) {
-            long remaining = r.dueOdometer - r.vehicleOdometer;
-            if (remaining <= 0) {
-                byKm = DateUtils.today();
-            } else if (avgKmPerDay > 0) {
-                byKm = DateUtils.today().plusDays((long) Math.ceil(remaining / avgKmPerDay));
-            }
+        LocalDate byKm = r.dueOdometer > 0 ? s.dateAtOdometer(r.dueOdometer) : null;
+        return earliest(byDate, byKm);
+    }
+
+    /** Km left until a mileage reminder is due, using today's estimated odometer. */
+    public static long kmLeft(Reminder r, DrivingStats s) {
+        return r.dueOdometer - s.estimatedOdometer();
+    }
+
+    /** The day the notification should appear (a little before the due date). */
+    public static LocalDate notifyDate(Reminder r, DrivingStats s) {
+        LocalDate due = dueDate(r, s);
+        if (due == null) return null;
+        if (r.isDocument()) return due.minusDays(DOCUMENT_LEAD_DAYS);
+        LocalDate byDate = r.dueDate != null ? DateUtils.parse(r.dueDate).minusDays(SERVICE_LEAD_DAYS) : null;
+        LocalDate byKm = r.dueOdometer > 0 ? s.dateAtOdometer(Math.max(0, r.dueOdometer - KM_WARNING)) : null;
+        LocalDate when = earliest(byDate, byKm);
+        return when != null ? when : due;
+    }
+
+    public static int status(Reminder r, DrivingStats s) {
+        LocalDate due = dueDate(r, s);
+        if (r.dueOdometer > 0 && (s.hasRate() || r.dueOdometer <= s.lastOdometer)) {
+            long left = kmLeft(r, s);
+            if (left <= 0) return STATUS_OVERDUE;
+            if (left <= SOON_KM) return STATUS_SOON;
         }
-        if (byDate == null) return byKm;
-        if (byKm == null) return byDate;
-        return byDate.isBefore(byKm) ? byDate : byKm;
-    }
-
-    /** The day the notification should appear. */
-    public static LocalDate notifyDate(Reminder r, LocalDate due) {
-        return r.isDocument() ? due.minusDays(DOCUMENT_LEAD_DAYS) : due;
-    }
-
-    public static int status(Reminder r, LocalDate due) {
         if (due == null) return STATUS_UNKNOWN;
-        if (r.dueOdometer > 0 && r.vehicleOdometer >= r.dueOdometer) return STATUS_OVERDUE;
         long days = ChronoUnit.DAYS.between(DateUtils.today(), due);
         if (days < 0) return STATUS_OVERDUE;
         if (days <= SOON_DAYS) return STATUS_SOON;
         return STATUS_OK;
+    }
+
+    /**
+     * How much of the service interval is used, 0-100, or -1 when it cannot be shown
+     * (no repeat interval). Uses whichever of km or days is further along.
+     */
+    public static int percentUsed(Reminder r, DrivingStats s) {
+        double used = -1;
+        if (r.repeatKm > 0 && r.dueOdometer > 0) {
+            used = Math.max(used, 1.0 - (double) kmLeft(r, s) / r.repeatKm);
+        }
+        if (r.repeatDays > 0 && r.dueDate != null) {
+            long daysLeft = ChronoUnit.DAYS.between(DateUtils.today(), DateUtils.parse(r.dueDate));
+            used = Math.max(used, 1.0 - (double) daysLeft / r.repeatDays);
+        }
+        if (used < 0) return -1;
+        return (int) Math.round(Math.max(0, Math.min(1, used)) * 100);
     }
 
     /** "Oil change", "Insurance renewal", ... */
@@ -79,9 +107,8 @@ public final class ReminderLogic {
         }
     }
 
-    /** Human readable due text, e.g. "Due at 85,000 km (about 3 Mar 2027)". */
-    public static String describeDue(Context c, Reminder r, double avgKmPerDay) {
-        LocalDate due = dueDate(r, avgKmPerDay);
+    /** Human readable due text, e.g. "Due at 90,900 km • ≈ 1,400 km left (about 3 Mar 2027)". */
+    public static String describeDue(Context c, Reminder r, DrivingStats s) {
         StringBuilder sb = new StringBuilder();
         if (r.dueDate != null) {
             sb.append(c.getString(R.string.due_on, DateUtils.display(r.dueDate)));
@@ -89,12 +116,20 @@ public final class ReminderLogic {
         if (r.dueOdometer > 0) {
             if (sb.length() > 0) sb.append('\n');
             sb.append(c.getString(R.string.due_at_km, Format.km(c, r.dueOdometer)));
+            if (s.hasRate() || r.dueOdometer <= s.lastOdometer) {
+                long left = kmLeft(r, s);
+                sb.append("  •  ").append(left > 0
+                        ? c.getString(R.string.km_left, Format.km(c, left))
+                        : c.getString(R.string.km_passed, Format.km(c, -left)));
+            }
+            // Show the estimated date of the mileage when there is no date, or when the mileage comes first.
+            LocalDate kmDate = s.hasRate() ? s.dateAtOdometer(r.dueOdometer) : null;
             if (r.dueDate == null) {
-                if (due != null) {
-                    sb.append(' ').append(c.getString(R.string.estimated_date, DateUtils.display(due)));
-                } else {
-                    sb.append(' ').append(c.getString(R.string.estimate_needs_readings));
-                }
+                sb.append('\n').append(kmDate != null
+                        ? c.getString(R.string.estimated_date, DateUtils.display(kmDate))
+                        : c.getString(R.string.estimate_needs_readings));
+            } else if (kmDate != null && kmDate.isBefore(DateUtils.parse(r.dueDate))) {
+                sb.append('\n').append(c.getString(R.string.estimated_date, DateUtils.display(kmDate)));
             }
         }
         return sb.toString();
@@ -117,8 +152,8 @@ public final class ReminderLogic {
     }
 
     /**
-     * Called after a maintenance record is saved: moves the matching reminder forward,
-     * or creates one from the service type's default life span.
+     * Called after a maintenance record is saved (on a background thread): moves the
+     * matching reminder forward, or creates one from the service type's default life span.
      */
     public static void onServiceLogged(Context c, long vehicleId, String serviceType, LocalDate date,
                                        long odometer, boolean createIfMissing) {
@@ -147,5 +182,11 @@ public final class ReminderLogic {
             }
         }
         ReminderScheduler.scheduleAll(c);
+    }
+
+    private static LocalDate earliest(LocalDate a, LocalDate b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.isBefore(b) ? a : b;
     }
 }

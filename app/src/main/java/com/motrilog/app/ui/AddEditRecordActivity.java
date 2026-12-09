@@ -23,6 +23,7 @@ import com.motrilog.app.databinding.ActivityAddEditRecordBinding;
 import com.motrilog.app.model.MaintenanceRecord;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderLogic;
+import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
 import com.motrilog.app.util.ServiceTypes;
@@ -247,15 +248,17 @@ public class AddEditRecordActivity extends BaseActivity {
         r.notes = text(b.etNotes.getText());
         r.receiptPhotoPath = receiptPath;
 
-        if (isNew) {
-            db.insertRecord(r);
-            if (b.cbReminder.isChecked()) {
-                ReminderLogic.onServiceLogged(this, vehicleId, selectedType, selectedDate, odometer, true);
-                Toast.makeText(this, R.string.reminder_updated, Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            db.updateRecord(r);
-        }
+        boolean remind = isNew && b.cbReminder.isChecked();
+        android.content.Context app = getApplicationContext();
+        String type = selectedType;
+        LocalDate date = selectedDate;
+        // Saved on the background thread; the details screen reloads after it (same thread).
+        AppExecutors.db(() -> {
+            if (isNew) db.insertRecord(r);
+            else db.updateRecord(r);
+            if (remind) ReminderLogic.onServiceLogged(app, vehicleId, type, date, odometer, true);
+        });
+        if (remind) Toast.makeText(this, R.string.reminder_updated, Toast.LENGTH_SHORT).show();
         receiptPath = null; // saved, do not delete in onDestroy
         finish();
     }
@@ -267,7 +270,8 @@ public class AddEditRecordActivity extends BaseActivity {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (d, w) -> {
                     if (record.receiptPhotoPath != null) removeFile(record.receiptPhotoPath);
-                    db.deleteRecord(record.id);
+                    long id = record.id;
+                    AppExecutors.db(() -> db.deleteRecord(id));
                     finish();
                 })
                 .show();

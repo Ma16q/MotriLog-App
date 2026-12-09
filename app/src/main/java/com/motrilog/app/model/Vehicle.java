@@ -9,6 +9,8 @@ public class Vehicle {
     public String plateNumber;
     public String color;
     public long currentOdometer;
+    /** User's estimate of km driven per month (0 = not given). */
+    public int monthlyKm;
     public String createdAt;
 
     /** "Toyota Camry 2020" */

@@ -65,8 +65,25 @@ public class ReportsActivity extends BaseActivity {
         refresh();
     }
 
+    /** Report numbers, calculated on the background thread. */
+    private static class Report {
+        double[] months;
+        double allTime;
+    }
+
     private void refresh() {
-        months = db.getMonthlyCosts(vehicleId, year);
+        long v = vehicleId;
+        int y = year;
+        loadInBackground(() -> {
+            Report r = new Report();
+            r.months = db.getMonthlyCosts(v, y);
+            r.allTime = db.getTotalCost(v);
+            return r;
+        }, this::show);
+    }
+
+    private void show(Report r) {
+        months = r.months;
         double total = 0;
         double max = 0;
         for (double m : months) {
@@ -74,7 +91,7 @@ public class ReportsActivity extends BaseActivity {
             max = Math.max(max, m);
         }
         b.tvYearTotal.setText(Format.money(this, total));
-        b.tvAllTimeTotal.setText(getString(R.string.all_time_total, Format.money(this, db.getTotalCost(vehicleId))));
+        b.tvAllTimeTotal.setText(getString(R.string.all_time_total, Format.money(this, r.allTime)));
 
         b.monthsContainer.removeAllViews();
         for (int i = 0; i < 12; i++) {

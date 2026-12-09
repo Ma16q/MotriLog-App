@@ -13,6 +13,7 @@ import com.motrilog.app.databinding.ActivityAddEditReminderBinding;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
+import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
 import com.motrilog.app.util.ServiceTypes;
@@ -163,12 +164,19 @@ public class AddEditReminderActivity extends BaseActivity {
 
     private void updateOdometerInfo() {
         if (selectedVehicle == null) return;
-        double avg = db.getAverageDailyKm(selectedVehicle.id);
-        String text = getString(R.string.current_odometer_is, Format.km(this, selectedVehicle.currentOdometer));
-        if (avg > 0) {
-            text += "  •  " + getString(R.string.average_per_day, String.format(Locale.getDefault(), "%.0f", avg));
-        }
-        b.tvOdometerInfo.setText(text);
+        long id = selectedVehicle.id;
+        long recorded = selectedVehicle.currentOdometer;
+        loadInBackground(() -> db.getDrivingStats(id), s -> {
+            String text = getString(R.string.current_odometer_is, Format.km(this, recorded));
+            if (s.hasRate()) {
+                text += "  •  " + getString(R.string.average_per_day, String.format(Locale.getDefault(), "%.0f", s.kmPerDay));
+                long estimated = s.estimatedOdometer();
+                if (estimated > recorded) {
+                    text += "\n" + getString(R.string.odometer_estimated_today, Format.km(this, estimated));
+                }
+            }
+            b.tvOdometerInfo.setText(text);
+        });
     }
 
     private void save() {
@@ -196,9 +204,13 @@ public class AddEditReminderActivity extends BaseActivity {
         r.notified = false;
         r.vehicleOdometer = selectedVehicle.currentOdometer;
 
-        if (reminder == null) db.insertReminder(r);
-        else db.updateReminder(r);
-        ReminderScheduler.schedule(this, r, db.getAverageDailyKm(r.vehicleId));
+        boolean isNew = reminder == null;
+        android.content.Context app = getApplicationContext();
+        AppExecutors.db(() -> {
+            if (isNew) db.insertReminder(r);
+            else db.updateReminder(r);
+            ReminderScheduler.schedule(app, r, db.getDrivingStats(r.vehicleId));
+        });
         finish();
     }
 
@@ -208,8 +220,9 @@ public class AddEditReminderActivity extends BaseActivity {
                 .setMessage(R.string.delete_reminder_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (d, w) -> {
-                    ReminderScheduler.cancel(this, reminder.id);
-                    db.deleteReminder(reminder.id);
+                    long id = reminder.id;
+                    ReminderScheduler.cancel(this, id);
+                    AppExecutors.db(() -> db.deleteReminder(id));
                     finish();
                 })
                 .show();

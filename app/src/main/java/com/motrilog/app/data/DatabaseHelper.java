@@ -23,7 +23,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "motrilog.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     public static final String T_VEHICLES = "vehicles";
     public static final String T_RECORDS = "maintenance_records";
@@ -62,7 +62,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "plate_number TEXT, "
                 + "color TEXT, "
                 + "current_odometer INTEGER DEFAULT 0, "
-                + "created_at TEXT)");
+                + "created_at TEXT, "
+                + "monthly_km INTEGER DEFAULT 0)");
 
         db.execSQL("CREATE TABLE " + T_RECORDS + " ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -101,7 +102,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Version 1 is the first release. Future versions add ALTER TABLE steps here.
+        // Each step upgrades one version, so a phone on any old version reaches the newest.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + T_VEHICLES + " ADD COLUMN monthly_km INTEGER DEFAULT 0");
+        }
     }
 
     // ------------------------------------------------------------------ vehicles
@@ -150,6 +154,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put("plate_number", v.plateNumber);
         cv.put("color", v.color);
         cv.put("current_odometer", v.currentOdometer);
+        cv.put("monthly_km", v.monthlyKm);
         if (v.createdAt != null) cv.put("created_at", v.createdAt);
         return cv;
     }
@@ -164,6 +169,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.color = c.getString(c.getColumnIndexOrThrow("color"));
         v.currentOdometer = c.getLong(c.getColumnIndexOrThrow("current_odometer"));
         v.createdAt = c.getString(c.getColumnIndexOrThrow("created_at"));
+        v.monthlyKm = c.getInt(c.getColumnIndexOrThrow("monthly_km"));
         return v;
     }
 
@@ -326,21 +332,49 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Average km driven per day, from the oldest and newest odometer readings.
-     * Returns 0 when there is not enough data yet.
+     * Driving rate and last known odometer of a vehicle.
+     * Rate = (newest reading - oldest reading) / days between them, when the readings cover
+     * at least {@link DrivingStats#MIN_MEASURED_DAYS} days; otherwise the user's monthly estimate / 30.
      */
-    public double getAverageDailyKm(long vehicleId) {
+    public DrivingStats getDrivingStats(long vehicleId) {
+        Vehicle v = getVehicle(vehicleId);
+        if (v == null) return new DrivingStats(0, false, 0, null);
+
+        LocalDate first = null;
+        LocalDate last = null;
+        long minReading = 0;
+        long maxReading = 0;
         String sql = "SELECT MIN(reading_date), MAX(reading_date), MIN(reading), MAX(reading) FROM "
                 + T_ODOMETER + " WHERE vehicle_id = ?";
         try (Cursor c = getReadableDatabase().rawQuery(sql, args(vehicleId))) {
-            if (!c.moveToFirst() || c.isNull(0)) return 0;
-            LocalDate first = DateUtils.parse(c.getString(0));
-            LocalDate last = DateUtils.parse(c.getString(1));
-            long days = ChronoUnit.DAYS.between(first, last);
-            long km = c.getLong(3) - c.getLong(2);
-            if (days < 1 || km <= 0) return 0;
-            return (double) km / days;
+            if (c.moveToFirst() && !c.isNull(0)) {
+                first = DateUtils.parse(c.getString(0));
+                last = DateUtils.parse(c.getString(1));
+                minReading = c.getLong(2);
+                maxReading = c.getLong(3);
+            }
         }
+        // Date of the highest reading = date of the current odometer value.
+        LocalDate lastDate = DateUtils.parse(v.createdAt);
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT reading_date FROM " + T_ODOMETER
+                + " WHERE vehicle_id = ? ORDER BY reading DESC, reading_date DESC LIMIT 1", args(vehicleId))) {
+            if (c.moveToFirst()) lastDate = DateUtils.parse(c.getString(0));
+        }
+
+        long days = (first != null && last != null) ? ChronoUnit.DAYS.between(first, last) : 0;
+        long km = maxReading - minReading;
+        double rate = 0;
+        boolean measured = false;
+        if (days >= DrivingStats.MIN_MEASURED_DAYS && km > 0) {
+            rate = (double) km / days;
+            measured = true;
+        } else if (v.monthlyKm > 0) {
+            rate = v.monthlyKm / 30.0;
+        } else if (days >= 1 && km > 0) {
+            rate = (double) km / days; // few readings, but better than nothing
+            measured = true;
+        }
+        return new DrivingStats(rate, measured, v.currentOdometer, lastDate);
     }
 
     // ------------------------------------------------------------------ reports

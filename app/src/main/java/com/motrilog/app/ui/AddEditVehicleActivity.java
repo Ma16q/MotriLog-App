@@ -12,6 +12,7 @@ import com.motrilog.app.databinding.ActivityAddEditVehicleBinding;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
+import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
 
@@ -40,6 +41,7 @@ public class AddEditVehicleActivity extends BaseActivity {
             b.etPlate.setText(vehicle.plateNumber);
             b.etColor.setText(vehicle.color);
             b.etOdometer.setText(Format.plain(vehicle.currentOdometer));
+            b.etMonthlyKm.setText(vehicle.monthlyKm > 0 ? String.valueOf(vehicle.monthlyKm) : "");
         }
         b.btnSave.setOnClickListener(v -> save());
     }
@@ -67,12 +69,18 @@ public class AddEditVehicleActivity extends BaseActivity {
         v.plateNumber = text(b.etPlate.getText());
         v.color = text(b.etColor.getText());
         v.currentOdometer = odometer;
-        if (vehicle == null) {
-            db.insertVehicle(v);
-        } else {
-            db.updateVehicle(v);
-            ReminderScheduler.scheduleAll(this); // mileage estimates may change
-        }
+        v.monthlyKm = (int) Math.min(Format.parseLong(b.etMonthlyKm.getText()), 50_000);
+        boolean isNew = vehicle == null;
+        android.content.Context app = getApplicationContext();
+        // Saved on the background thread; the previous screen reloads after it (same thread).
+        AppExecutors.db(() -> {
+            if (isNew) {
+                db.insertVehicle(v);
+            } else {
+                db.updateVehicle(v);
+                ReminderScheduler.scheduleAll(app); // mileage estimates may change
+            }
+        });
         finish();
     }
 
@@ -82,10 +90,14 @@ public class AddEditVehicleActivity extends BaseActivity {
                 .setMessage(R.string.delete_vehicle_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (d, w) -> {
-                    for (Reminder r : db.getRemindersForVehicle(vehicle.id)) {
-                        ReminderScheduler.cancel(this, r.id);
-                    }
-                    db.deleteVehicle(vehicle.id);
+                    android.content.Context app = getApplicationContext();
+                    long id = vehicle.id;
+                    AppExecutors.db(() -> {
+                        for (Reminder r : db.getRemindersForVehicle(id)) {
+                            ReminderScheduler.cancel(app, r.id);
+                        }
+                        db.deleteVehicle(id);
+                    });
                     setResult(RESULT_FIRST_USER); // tells VehicleDetailsActivity to close
                     finish();
                 })

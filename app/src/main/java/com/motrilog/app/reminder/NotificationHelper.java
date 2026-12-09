@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
 import com.motrilog.app.R;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.ui.MainActivity;
 import com.motrilog.app.ui.RemindersActivity;
@@ -34,14 +35,14 @@ public final class NotificationHelper {
         c.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
-    public static void showReminder(Context c, Reminder r, double avgKmPerDay) {
+    public static void showReminder(Context c, Reminder r, DrivingStats stats) {
         Intent open = new Intent(c, RemindersActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, (int) r.id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         String title = c.getString(R.string.notification_title, ReminderLogic.label(c, r), r.vehicleName);
-        String text = ReminderLogic.describeDue(c, r, avgKmPerDay);
+        String text = ReminderLogic.describeDue(c, r, stats);
         notify(c, (int) r.id, new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)

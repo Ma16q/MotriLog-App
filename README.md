@@ -17,10 +17,10 @@ locks files in the build folder and breaks the build. The APK is at:
 | Package | Contents |
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `Reminder`, `OdometerReading` |
-| `data` | `DatabaseHelper` (SQLiteOpenHelper): 4 tables, CRUD and report queries |
-| `ui` | 8 Activities + 3 RecyclerView adapters + `BaseActivity` |
+| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 2): 4 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer) |
+| `ui` | 8 Activities + 3 RecyclerView adapters + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
-| `util` | `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
+| `util` | `AppExecutors` (background database thread), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
 
 ## Activities
 
@@ -46,15 +46,23 @@ locks files in the build folder and breaks the build. The APK is at:
 ## How reminders work
 
 - A reminder is due on a date, at an odometer value, or both (the earlier one wins).
-- For mileage, the due date is estimated from the average km per day
-  (oldest and newest rows in `odometer_readings`).
-- `ReminderScheduler` sets one AlarmManager alarm per active reminder (9:00 on the due day;
-  7 days early for inspection, registration and insurance).
+- For mileage, the due date is estimated from the km per day: from the odometer readings once they
+  cover 14+ days, before that from the user's "km per month" estimate (vehicle form) / 30.
+- The odometer today is estimated (last reading + km per day x days since), so "km left" goes down daily.
+- `ReminderScheduler` sets one AlarmManager alarm per active reminder at 9:00: 7 days early for
+  inspection, registration and insurance; for services when about 500 km are left (or 3 days before the date).
 - `ReminderReceiver` shows the notification; `BootReceiver` reschedules after a restart.
 - `ReminderCheckService` runs daily to update the estimates and send the monthly
   "update your odometer" notification.
 - Logging a service with "Remind me about the next service" ticked moves that service's
   reminder forward, or creates one from the default life span in `ServiceTypes`.
+
+## Threads and progress bars
+
+- All database work runs on one background thread (`AppExecutors`); results go back to the UI thread.
+- Every screen shows a progress bar under the toolbar while it loads (`BaseActivity.loadInBackground()`).
+- The splash screen (core-splashscreen) stays until the dashboard data is loaded.
+- Reminder and vehicle cards show a progress bar of how much of the service interval is used.
 
 ## Quick test of a notification
 

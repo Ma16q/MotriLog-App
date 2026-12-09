@@ -49,7 +49,12 @@
     <!-- Vehicle details -->
     <string name="odometer_value">Odometer: %1$s</string>
     <string name="average_per_day">About %1$s km per day</string>
-    <string name="average_unknown">Average daily distance: needs more odometer readings</string>
+    <string name="average_unknown">Add your km per month (Edit vehicle) or update the odometer to estimate due dates</string>
+    <string name="average_measured">About %1$s km per day (from your odometer readings)</string>
+    <string name="average_from_estimate">About %1$s km per day (from your monthly estimate)</string>
+    <string name="odometer_estimated_today">≈ %1$s today (estimated)</string>
+    <string name="hint_monthly_km">About how many km per month? (optional)</string>
+    <string name="helper_monthly_km">Used to estimate due dates until you have two weeks of odometer readings.</string>
     <string name="total_spent">Total spent: %1$s</string>
     <string name="update_odometer">Update odometer</string>
     <string name="current_odometer_is">Current odometer: %1$s</string>
@@ -105,6 +110,9 @@
     <string name="empty_reminders">No reminders yet.\nThey are also created when you log a service.</string>
     <string name="due_on">Due on %1$s</string>
     <string name="due_at_km">Due at %1$s</string>
+    <string name="km_left">≈ %1$s left</string>
+    <string name="km_passed">%1$s overdue</string>
+    <string name="percent_used">%1$d%% used</string>
     <string name="estimated_date">(about %1$s)</string>
     <string name="estimate_needs_readings">(update the odometer to estimate the date)</string>
     <string name="status_overdue">Overdue</string>

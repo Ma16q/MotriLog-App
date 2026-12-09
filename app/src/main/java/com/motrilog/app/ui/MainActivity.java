@@ -1,6 +1,7 @@
 package com.motrilog.app.ui;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -12,10 +13,12 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ActivityMainBinding;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
@@ -27,20 +30,32 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Dashboard: cost summary and the list of vehicles. */
+/** Dashboard: cost summary and the list of vehicles with their next reminder. */
 public class MainActivity extends BaseActivity {
 
     private ActivityMainBinding b;
     private DatabaseHelper db;
     private VehicleAdapter adapter;
+    /** The splash screen stays until the first data load is finished. */
+    private boolean firstLoadDone;
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
             });
 
+    /** Everything the dashboard shows, built on the background thread. */
+    private static class DashboardData {
+        double monthTotal;
+        double yearTotal;
+        final List<VehicleAdapter.Row> rows = new ArrayList<>();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        splash.setKeepOnScreenCondition(() -> !firstLoadDone);
+
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         db = DatabaseHelper.getInstance(this);
@@ -60,38 +75,56 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        load();
+        Context app = getApplicationContext();
+        loadInBackground(() -> buildDashboard(app), this::show);
     }
 
-    private void load() {
+    /** Runs on the background thread. */
+    private DashboardData buildDashboard(Context c) {
+        DashboardData d = new DashboardData();
         LocalDate today = DateUtils.today();
-        b.tvMonthTotal.setText(Format.money(this,
-                db.getTotalCost(DatabaseHelper.ALL_VEHICLES, today.withDayOfMonth(1), today.withDayOfMonth(today.lengthOfMonth()))));
-        b.tvYearTotal.setText(Format.money(this,
-                db.getTotalCost(DatabaseHelper.ALL_VEHICLES, today.withDayOfYear(1), today.withDayOfYear(today.lengthOfYear()))));
+        d.monthTotal = db.getTotalCost(DatabaseHelper.ALL_VEHICLES,
+                today.withDayOfMonth(1), today.withDayOfMonth(today.lengthOfMonth()));
+        d.yearTotal = db.getTotalCost(DatabaseHelper.ALL_VEHICLES,
+                today.withDayOfYear(1), today.withDayOfYear(today.lengthOfYear()));
 
-        List<Vehicle> vehicles = db.getAllVehicles();
-        List<String> next = new ArrayList<>();
-        for (Vehicle v : vehicles) next.add(nextReminderText(v));
-        adapter.setItems(vehicles, next);
-        b.tvEmpty.setVisibility(vehicles.isEmpty() ? View.VISIBLE : View.GONE);
+        for (Vehicle v : db.getAllVehicles()) {
+            DrivingStats stats = db.getDrivingStats(v.id);
+            VehicleAdapter.Row row = new VehicleAdapter.Row(v, stats);
+
+            // The reminder due first is shown on the card.
+            Reminder next = null;
+            LocalDate nextDue = null;
+            for (Reminder r : db.getRemindersForVehicle(v.id)) {
+                if (!r.active) continue;
+                LocalDate due = ReminderLogic.dueDate(r, stats);
+                if (due != null && (nextDue == null || due.isBefore(nextDue))) {
+                    next = r;
+                    nextDue = due;
+                }
+            }
+            if (next == null) {
+                row.nextText = c.getString(R.string.no_upcoming_reminders);
+            } else {
+                String when = next.dueOdometer > 0 && (stats.hasRate() || next.dueOdometer <= stats.lastOdometer)
+                        && ReminderLogic.kmLeft(next, stats) > 0
+                        ? c.getString(R.string.km_left, Format.km(c, ReminderLogic.kmLeft(next, stats)))
+                        : DateUtils.display(nextDue);
+                row.nextText = c.getString(R.string.next_reminder, ReminderLogic.label(c, next), when);
+                row.percent = ReminderLogic.percentUsed(next, stats);
+                row.status = ReminderLogic.status(next, stats);
+            }
+            d.rows.add(row);
+        }
+        return d;
     }
 
-    /** "Next: Oil change – 12 Jan 2027" for the earliest active reminder of the vehicle. */
-    private String nextReminderText(Vehicle v) {
-        double avg = db.getAverageDailyKm(v.id);
-        Reminder best = null;
-        LocalDate bestDue = null;
-        for (Reminder r : db.getRemindersForVehicle(v.id)) {
-            if (!r.active) continue;
-            LocalDate due = ReminderLogic.dueDate(r, avg);
-            if (due != null && (bestDue == null || due.isBefore(bestDue))) {
-                best = r;
-                bestDue = due;
-            }
-        }
-        if (best == null) return getString(R.string.no_upcoming_reminders);
-        return getString(R.string.next_reminder, ReminderLogic.label(this, best), DateUtils.display(bestDue));
+    private void show(DashboardData d) {
+        b.tvMonthTotal.setText(Format.money(this, d.monthTotal));
+        b.tvYearTotal.setText(Format.money(this, d.yearTotal));
+        adapter.setItems(d.rows);
+        b.tvEmpty.setVisibility(d.rows.isEmpty() ? View.VISIBLE : View.GONE);
+        firstLoadDone = true;
     }
 
     private void askNotificationPermission() {
