@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only to download car make logos once (then cached). The app works fully offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Apps this app opens with implicit Intents (Android 11+ package visibility). -->
     <queries>

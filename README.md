@@ -68,9 +68,16 @@ locks files in the build folder and breaks the build. The APK is at:
 
 ## Car make logos
 
-Vehicle cards show the make's initials. To show a real logo, add a licensed image named
-`make_<make>` to `app/src/main/res/drawable/` (for example `make_toyota.png`, `make_land_rover.png`);
-`CarCatalog.logoRes()` picks it up automatically. Car logos are trademarks: use files you have the right to use.
+`LogoLoader` downloads a make's logo once from the public
+[car-logos-dataset](https://github.com/filippofilip95/car-logos-dataset) (6–45 KB each) on a network
+thread and caches it in the app's cache folder, so it shows offline afterwards and the APK stays small.
+Without internet the card shows the make's initials. A bundled `res/drawable/make_<make>.png`, if added,
+is used instead. Logos are their makers' trademarks, used only to identify the make.
+
+## Building from the command line while Android Studio is open
+
+Both use `%LOCALAPPDATA%\MotriLogBuild` by default and can lock each other's files. Point the
+command-line build elsewhere: `MOTRILOG_BUILD_DIR=C:/Users/<you>/AppData/Local/MotriLogBuildCli ./gradlew assembleDebug`.
 
 ## Quick test of a notification
 

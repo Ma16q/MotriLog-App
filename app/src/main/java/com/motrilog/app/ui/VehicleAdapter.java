@@ -15,6 +15,7 @@ import com.motrilog.app.databinding.ItemVehicleBinding;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.Format;
+import com.motrilog.app.util.LogoLoader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,21 @@ public class VehicleAdapter extends RecyclerView.Adapter<VehicleAdapter.Holder> 
         h.b.tvMonogram.setVisibility(logo == 0 && !initials.isEmpty() ? View.VISIBLE : View.GONE);
         h.b.tvMonogram.setText(initials);
         h.b.imgCar.setVisibility(logo == 0 && initials.isEmpty() ? View.VISIBLE : View.GONE);
+        h.b.avatar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(c, logo != 0 ? R.color.logo_ground : R.color.amber_100)));
+        // No bundled logo: fetch it (once, then cached) and swap it in when it arrives.
+        if (logo == 0) {
+            h.b.imgMake.setTag(v.make);
+            LogoLoader.load(c, v.make, bmp -> {
+                if (!v.make.equals(h.b.imgMake.getTag())) return; // the row was reused meanwhile
+                h.b.imgMake.setImageBitmap(bmp);
+                h.b.imgMake.setVisibility(View.VISIBLE);
+                h.b.tvMonogram.setVisibility(View.GONE);
+                h.b.imgCar.setVisibility(View.GONE);
+                h.b.avatar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        ContextCompat.getColor(c, R.color.logo_ground)));
+            });
+        }
         h.b.tvPlate.setText(v.plateNumber);
         h.b.tvPlate.setVisibility(v.plateNumber == null || v.plateNumber.isEmpty() ? View.GONE : View.VISIBLE);
         long estimated = row.stats.estimatedOdometer();
