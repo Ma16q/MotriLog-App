@@ -69,8 +69,14 @@ public class MainActivity extends BaseActivity {
         b.recyclerVehicles.setLayoutManager(new LinearLayoutManager(this));
         b.recyclerVehicles.setAdapter(adapter);
         b.fabAddVehicle.setOnClickListener(v -> startActivity(new Intent(this, AddEditVehicleActivity.class)));
+        b.btnEmptyAdd.setOnClickListener(v -> startActivity(new Intent(this, AddEditVehicleActivity.class)));
 
-        askNotificationPermission();
+        // First launch: show the tutorial (it asks for the notification permission at its end).
+        if (!OnboardingActivity.isDone(this)) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+        } else {
+            askNotificationPermission();
+        }
     }
 
     @Override
@@ -132,6 +138,8 @@ public class MainActivity extends BaseActivity {
         b.tvAttention.setText(String.valueOf(d.attention));
         adapter.setItems(d.rows);
         b.emptyState.setVisibility(d.rows.isEmpty() ? View.VISIBLE : View.GONE);
+        // With no vehicles the big button in the middle is the only "add" action.
+        if (d.rows.isEmpty()) b.fabAddVehicle.hide(); else b.fabAddVehicle.show();
         firstLoadDone = true;
     }
 

@@ -21,12 +21,14 @@ import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
 import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ActivityVehicleDetailsBinding;
+import com.motrilog.app.databinding.ViewOdometerInputBinding;
 import com.motrilog.app.model.MaintenanceRecord;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
 import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
+import com.motrilog.app.util.OdometerInput;
 
 import java.util.List;
 import java.util.Locale;
@@ -64,11 +66,8 @@ public class VehicleDetailsActivity extends BaseActivity {
         b.recyclerRecords.setLayoutManager(new LinearLayoutManager(this));
         b.recyclerRecords.setAdapter(adapter);
 
-        b.fabAddRecord.setOnClickListener(v -> {
-            Intent i = new Intent(this, AddEditRecordActivity.class);
-            i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
-            startActivity(i);
-        });
+        b.fabAddRecord.setOnClickListener(v -> openNewRecord());
+        b.btnEmptyAdd.setOnClickListener(v -> openNewRecord());
         b.btnUpdateOdometer.setOnClickListener(v -> showOdometerDialog());
         b.btnFindWorkshop.setOnClickListener(v -> findNearbyWorkshops());
     }
@@ -122,24 +121,28 @@ public class VehicleDetailsActivity extends BaseActivity {
         b.tvTotalCost.setText(Format.money(this, d.total));
         adapter.setItems(d.records);
         b.emptyState.setVisibility(d.records.isEmpty() ? View.VISIBLE : View.GONE);
+        if (d.records.isEmpty()) b.fabAddRecord.hide(); else b.fabAddRecord.show();
+    }
+
+    private void openNewRecord() {
+        Intent i = new Intent(this, AddEditRecordActivity.class);
+        i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
+        startActivity(i);
     }
 
     private void showOdometerDialog() {
-        TextInputLayout til = new TextInputLayout(this);
-        TextInputEditText et = new TextInputEditText(til.getContext());
-        et.setInputType(InputType.TYPE_CLASS_NUMBER);
-        et.setHint(R.string.hint_odometer);
-        til.addView(et);
+        ViewOdometerInputBinding field = ViewOdometerInputBinding.inflate(getLayoutInflater());
+        OdometerInput input = new OdometerInput(field, R.string.hint_odometer);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        til.setPadding(pad, pad / 2, pad, 0);
+        field.getRoot().setPadding(pad, 0, pad, 0);
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.update_odometer)
                 .setMessage(getString(R.string.current_odometer_is, Format.km(this, vehicle.currentOdometer)))
-                .setView(til)
+                .setView(field.getRoot())
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.save, (d, w) -> {
-                    long value = Format.parseLong(et.getText());
+                    long value = input.getKm();
                     if (value <= vehicle.currentOdometer) {
                         Toast.makeText(this, getString(R.string.error_odometer_lower,
                                 Format.km(this, vehicle.currentOdometer)), Toast.LENGTH_LONG).show();

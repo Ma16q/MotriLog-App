@@ -38,6 +38,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.OnboardingActivity"
+            android:theme="@style/Theme.MotriLog" />
         <activity android:name=".ui.AddEditVehicleActivity" />
         <activity android:name=".ui.VehicleDetailsActivity" />
         <activity android:name=".ui.AddEditRecordActivity" />

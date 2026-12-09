@@ -13,8 +13,10 @@ import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
 import com.motrilog.app.util.AppExecutors;
+import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
+import com.motrilog.app.util.OdometerInput;
 
 /** Form to add a new vehicle or edit an existing one. */
 public class AddEditVehicleActivity extends BaseActivity {
@@ -22,6 +24,7 @@ public class AddEditVehicleActivity extends BaseActivity {
     private ActivityAddEditVehicleBinding b;
     private DatabaseHelper db;
     private Vehicle vehicle; // null when adding
+    private OdometerInput odometer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,42 +36,55 @@ public class AddEditVehicleActivity extends BaseActivity {
         long id = getIntent().getLongExtra(EXTRA_VEHICLE_ID, -1);
         if (id > 0) vehicle = db.getVehicle(id);
         enableUp(vehicle == null ? R.string.title_add_vehicle : R.string.title_edit_vehicle);
+        odometer = new OdometerInput(b.odometerInput, R.string.hint_odometer);
+
+        // Suggestions: common makes in Saudi Arabia, and the models of the chosen make.
+        b.etMake.setSimpleItems(CarCatalog.makes());
+        b.etMake.setOnItemClickListener((parent, view, position, rowId) -> updateModels());
+        b.etMake.setOnFocusChangeListener((view, hasFocus) -> {
+            if (!hasFocus) updateModels();
+        });
 
         if (vehicle != null && savedInstanceState == null) {
-            b.etMake.setText(vehicle.make);
-            b.etModel.setText(vehicle.model);
+            b.etMake.setText(vehicle.make, false);
+            b.etModel.setText(vehicle.model, false);
+            updateModels();
             b.etYear.setText(vehicle.year > 0 ? String.valueOf(vehicle.year) : "");
             b.etPlate.setText(vehicle.plateNumber);
             b.etColor.setText(vehicle.color);
-            b.etOdometer.setText(Format.plain(vehicle.currentOdometer));
+            odometer.setKm(vehicle.currentOdometer);
             b.etMonthlyKm.setText(vehicle.monthlyKm > 0 ? String.valueOf(vehicle.monthlyKm) : "");
         }
         b.btnSave.setOnClickListener(v -> save());
+    }
+
+    private void updateModels() {
+        b.etModel.setSimpleItems(CarCatalog.models(text(b.etMake.getText())));
     }
 
     private void save() {
         String make = text(b.etMake.getText());
         String model = text(b.etModel.getText());
         long year = Format.parseLong(b.etYear.getText());
-        long odometer = Format.parseLong(b.etOdometer.getText());
+        long km = odometer.getKm();
         int maxYear = DateUtils.today().getYear() + 1;
 
         b.tilMake.setError(TextUtils.isEmpty(make) ? getString(R.string.error_required) : null);
         b.tilModel.setError(TextUtils.isEmpty(model) ? getString(R.string.error_required) : null);
         boolean yearOk = text(b.etYear.getText()).isEmpty() || (year >= 1950 && year <= maxYear);
         b.tilYear.setError(yearOk ? null : getString(R.string.error_year, maxYear));
-        boolean odoOk = vehicle == null || odometer >= vehicle.currentOdometer;
-        b.tilOdometer.setError(odoOk ? null
+        boolean odoOk = vehicle == null || km >= vehicle.currentOdometer;
+        odometer.setError(odoOk ? null
                 : getString(R.string.error_odometer_lower, Format.km(this, vehicle.currentOdometer)));
         if (TextUtils.isEmpty(make) || TextUtils.isEmpty(model) || !yearOk || !odoOk) return;
 
         Vehicle v = vehicle != null ? vehicle : new Vehicle();
-        v.make = make;
+        v.make = CarCatalog.normalizeMake(make);
         v.model = model;
         v.year = (int) year;
         v.plateNumber = text(b.etPlate.getText());
         v.color = text(b.etColor.getText());
-        v.currentOdometer = odometer;
+        v.currentOdometer = km;
         v.monthlyKm = (int) Math.min(Format.parseLong(b.etMonthlyKm.getText()), 50_000);
         boolean isNew = vehicle == null;
         android.content.Context app = getApplicationContext();

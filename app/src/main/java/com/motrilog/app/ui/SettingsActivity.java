@@ -35,6 +35,7 @@ public class SettingsActivity extends BaseActivity {
 
         b.etOdometerDay.setText(String.valueOf(prefs.getInt(KEY_ODOMETER_DAY, DEFAULT_ODOMETER_DAY)));
         b.btnSave.setOnClickListener(v -> save());
+        b.btnTutorial.setOnClickListener(v -> startActivity(new android.content.Intent(this, OnboardingActivity.class)));
     }
 
     /** "ar", "en" or "" (follow the phone's language). */

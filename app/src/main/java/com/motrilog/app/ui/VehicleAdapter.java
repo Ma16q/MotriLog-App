@@ -13,6 +13,7 @@ import com.motrilog.app.R;
 import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ItemVehicleBinding;
 import com.motrilog.app.model.Vehicle;
+import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.Format;
 
 import java.util.ArrayList;
@@ -61,6 +62,14 @@ public class VehicleAdapter extends RecyclerView.Adapter<VehicleAdapter.Holder> 
         Row row = rows.get(position);
         Vehicle v = row.vehicle;
         h.b.tvVehicleName.setText(v.make + " " + v.model);
+        // Make badge: a licensed logo file if the team added one, else the make's initials.
+        int logo = CarCatalog.logoRes(c, v.make);
+        String initials = CarCatalog.initials(v.make);
+        h.b.imgMake.setVisibility(logo != 0 ? View.VISIBLE : View.GONE);
+        if (logo != 0) h.b.imgMake.setImageResource(logo);
+        h.b.tvMonogram.setVisibility(logo == 0 && !initials.isEmpty() ? View.VISIBLE : View.GONE);
+        h.b.tvMonogram.setText(initials);
+        h.b.imgCar.setVisibility(logo == 0 && initials.isEmpty() ? View.VISIBLE : View.GONE);
         h.b.tvPlate.setText(v.plateNumber);
         h.b.tvPlate.setVisibility(v.plateNumber == null || v.plateNumber.isEmpty() ? View.GONE : View.VISIBLE);
         long estimated = row.stats.estimatedOdometer();

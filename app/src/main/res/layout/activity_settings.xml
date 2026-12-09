@@ -97,6 +97,14 @@
             android:layout_marginTop="16dp"
             android:text="@string/save" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTutorial"
+            style="@style/Widget.MotriLog.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/show_tutorial" />
+
         <!-- About -->
         <LinearLayout
             android:layout_width="match_parent"

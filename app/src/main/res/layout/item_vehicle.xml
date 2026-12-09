@@ -24,12 +24,34 @@
                 android:backgroundTint="@color/amber_100">
 
                 <ImageView
+                    android:id="@+id/imgCar"
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_car"
                     app:tint="@color/amber_700" />
+
+                <!-- Make logo, when a licensed file res/drawable/make_<name> exists -->
+                <ImageView
+                    android:id="@+id/imgMake"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <!-- Otherwise the make's initials -->
+                <TextView
+                    android:id="@+id/tvMonogram"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:textColor="@color/amber_700"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <LinearLayout

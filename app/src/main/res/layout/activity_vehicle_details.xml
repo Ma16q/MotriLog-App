@@ -202,6 +202,16 @@
                 android:text="@string/empty_records"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/ink_secondary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEmptyAdd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:text="@string/add_first_service"
+                    app:icon="@drawable/ic_wrench" />
         </LinearLayout>
         </FrameLayout>
     </LinearLayout>
@@ -213,5 +223,5 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="20dp"
         android:text="@string/add_service"
-        app:icon="@drawable/ic_add" />
+        app:icon="@drawable/ic_wrench" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

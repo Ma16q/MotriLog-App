@@ -18,9 +18,9 @@ locks files in the build folder and breaks the build. The APK is at:
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `Reminder`, `OdometerReading` |
 | `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 2): 4 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer) |
-| `ui` | 8 Activities + 3 RecyclerView adapters + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
+| `ui` | 9 Activities + 3 RecyclerView adapters + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
-| `util` | `AppExecutors` (background database thread), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
+| `util` | `AppExecutors` (background database thread), `CarCatalog` (makes and models), `OdometerInput` (km / thousand km field), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
 
 ## Activities
 
@@ -33,7 +33,8 @@ locks files in the build folder and breaks the build. The APK is at:
 | `RemindersActivity` | Reminders list, on/off switch, "Done" moves to next due date |
 | `AddEditReminderActivity` | Date and/or mileage reminder with repeat interval |
 | `ReportsActivity` | Monthly costs per vehicle and year, share report |
-| `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day |
+| `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day, show tutorial |
+| `OnboardingActivity` | First-launch tutorial (4 pages), asks for the notification permission |
 
 ## Implicit Intents
 
@@ -63,6 +64,12 @@ locks files in the build folder and breaks the build. The APK is at:
 - Every screen shows a progress bar under the toolbar while it loads (`BaseActivity.loadInBackground()`).
 - The splash screen (core-splashscreen) stays until the dashboard data is loaded.
 - Reminder and vehicle cards show a progress bar of how much of the service interval is used.
+
+## Car make logos
+
+Vehicle cards show the make's initials. To show a real logo, add a licensed image named
+`make_<make>` to `app/src/main/res/drawable/` (for example `make_toyota.png`, `make_land_rover.png`);
+`CarCatalog.logoRes()` picks it up automatically. Car logos are trademarks: use files you have the right to use.
 
 ## Quick test of a notification
 

@@ -13,10 +13,10 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilMake"
-                style="@style/Field"
+                style="@style/Field.Dropdown"
                 android:hint="@string/hint_make">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/etMake"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -25,10 +25,10 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilModel"
-                style="@style/Field"
+                style="@style/Field.Dropdown"
                 android:hint="@string/hint_model">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/etModel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -71,22 +71,15 @@
                     android:inputType="textCapWords" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilOdometer"
-                style="@style/Field"
-                android:hint="@string/hint_odometer">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etOdometer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number" />
-            </com.google.android.material.textfield.TextInputLayout>
+            <include
+                android:id="@+id/odometerInput"
+                layout="@layout/view_odometer_input" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilMonthlyKm"
                 style="@style/Field"
                 android:hint="@string/hint_monthly_km"
+                app:suffixText="@string/unit_km_month"
                 app:helperText="@string/helper_monthly_km"
                 app:helperTextEnabled="true">
 

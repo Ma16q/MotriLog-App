@@ -43,7 +43,7 @@
     <string name="rate_source_estimate">تقدير من مسافتك الشهرية • حدّث العداد لدقة أعلى</string>
     <string name="about_text">متابعة صيانة ومصاريف السيارة\nCS 526 برمجة تطبيقات الجوال • الإصدار 1.0</string>
     <string name="add_vehicle">إضافة سيارة</string>
-    <string name="empty_vehicles">لا توجد سيارات بعد.\nاضغط \"إضافة سيارة\" للبدء.</string>
+    <string name="empty_vehicles">لا توجد سيارات بعد.\nأضف سيارتك لتبدأ متابعة صيانتها.</string>
     <string name="next_reminder">القادم: %1$s – %2$s</string>
     <string name="no_upcoming_reminders">لا توجد تذكيرات قادمة</string>
 
@@ -65,8 +65,8 @@
     <string name="average_measured">حوالي %1$s كم يوميًا (من قراءات العداد)</string>
     <string name="average_from_estimate">حوالي %1$s كم يوميًا (من تقديرك الشهري)</string>
     <string name="odometer_estimated_today">≈ %1$s اليوم</string>
-    <string name="hint_monthly_km">كم كيلو تمشي تقريبًا في الشهر؟ (اختياري)</string>
-    <string name="helper_monthly_km">يُستخدم لتقدير المواعيد إلى أن تتوفر قراءات عداد لمدة أسبوعين.</string>
+    <string name="hint_monthly_km">متوسط مشيك الشهري (اختياري)</string>
+    <string name="helper_monthly_km">نستخدمه لحساب موعد صيانتك القادمة لين تتجمع قراءات عداد لأسبوعين. مثال: 1500</string>
     <string name="total_spent">إجمالي المصروف: %1$s</string>
     <string name="update_odometer">تحديث العداد</string>
     <string name="current_odometer_is">العداد الحالي: %1$s</string>
@@ -80,7 +80,7 @@
     <!-- Service record form -->
     <string name="hint_service_type">نوع الصيانة</string>
     <string name="hint_date">التاريخ</string>
-    <string name="hint_cost">التكلفة (ر.س)</string>
+    <string name="hint_cost">التكلفة</string>
     <string name="hint_workshop_name">اسم الورشة</string>
     <string name="hint_workshop_phone">رقم الورشة</string>
     <string name="hint_notes">ملاحظات</string>
@@ -176,6 +176,32 @@
     <string name="notification_title">%1$s – %2$s</string>
     <string name="odometer_prompt_title">حدّث عداد سيارتك</string>
     <string name="odometer_prompt_text">أدخل القراءة الحالية لتبقى التذكيرات دقيقة.</string>
+
+    <!-- Units and inputs -->
+    <string name="unit_km">كم</string>
+    <string name="unit_thousand_km">ألف كم</string>
+    <string name="unit_km_month">كم / شهر</string>
+    <string name="odometer_equals">= %1$s</string>
+    <string name="currency">ر.س</string>
+
+    <!-- Empty states -->
+    <string name="add_first_vehicle">أضف سيارتك الأولى</string>
+    <string name="add_first_service">أضف أول صيانة</string>
+    <string name="add_first_reminder">أضف تذكير</string>
+
+    <!-- Tutorial -->
+    <string name="onboarding_skip">تخطي</string>
+    <string name="onboarding_next">التالي</string>
+    <string name="onboarding_start">ابدأ</string>
+    <string name="show_tutorial">عرض الشرح مرة ثانية</string>
+    <string name="onboarding_1_title">أهلًا بك في موتري لوق</string>
+    <string name="onboarding_1_body">سجل صيانة سيارتك ومصاريفها ومواعيد تجديد وثائقها في مكان واحد.</string>
+    <string name="onboarding_2_title">سجّل كل صيانة</string>
+    <string name="onboarding_2_body">أضف سيارتك، ثم سجّل كل صيانة بتكلفتها وقراءة العداد وصورة الفاتورة.</string>
+    <string name="onboarding_3_title">اعرف كم باقي</string>
+    <string name="onboarding_3_body">قل لنا تقريبًا كم تمشي في الشهر، ويحسب لك التطبيق كم كيلو باقي على كل صيانة.</string>
+    <string name="onboarding_4_title">بنذكّرك في الوقت</string>
+    <string name="onboarding_4_body">يوصلك إشعار لما تقرب الصيانة (قبلها بحوالي 500 كم)، وقبل انتهاء الفحص الدوري أو الاستمارة أو التأمين بأسبوع.</string>
 
     <!-- Errors -->
     <string name="error_required">مطلوب</string>

@@ -26,6 +26,7 @@ import com.motrilog.app.reminder.ReminderLogic;
 import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
+import com.motrilog.app.util.OdometerInput;
 import com.motrilog.app.util.ServiceTypes;
 
 import java.io.File;
@@ -49,6 +50,7 @@ public class AddEditRecordActivity extends BaseActivity {
     private LocalDate selectedDate;
     private String receiptPath;
     private String pendingPhotoPath;
+    private OdometerInput odometerInput;
 
     /** Implicit Intent (ACTION_IMAGE_CAPTURE) through the TakePicture contract. */
     private final ActivityResultLauncher<Uri> takePicture =
@@ -79,6 +81,7 @@ public class AddEditRecordActivity extends BaseActivity {
             return;
         }
         enableUp(record == null ? R.string.title_add_record : R.string.title_edit_record);
+        odometerInput = new OdometerInput(b.odometerInput, R.string.hint_odometer);
 
         b.dropServiceType.setSimpleItems(ServiceTypes.labels(this));
         b.dropServiceType.setOnItemClickListener((parent, view, position, id) -> {
@@ -96,13 +99,13 @@ public class AddEditRecordActivity extends BaseActivity {
             selectedType = record.serviceType;
             selectedDate = DateUtils.parse(record.serviceDate);
             receiptPath = record.receiptPhotoPath;
-            b.etOdometer.setText(Format.plain(record.odometer));
+            odometerInput.setKm(record.odometer);
             b.etCost.setText(record.cost > 0 ? Format.plain(record.cost) : "0");
             b.etWorkshopName.setText(record.workshopName);
             b.etWorkshopPhone.setText(record.workshopPhone);
             b.etNotes.setText(record.notes);
         } else {
-            b.etOdometer.setText(Format.plain(vehicle.currentOdometer));
+            odometerInput.setKm(vehicle.currentOdometer);
         }
         if (selectedDate == null) selectedDate = DateUtils.today();
         if (selectedType != null) b.dropServiceType.setText(ServiceTypes.label(this, selectedType), false);
@@ -223,7 +226,7 @@ public class AddEditRecordActivity extends BaseActivity {
 
     private void save() {
         double cost = Format.parseDouble(b.etCost.getText());
-        long odometer = Format.parseLong(b.etOdometer.getText());
+        long odometer = odometerInput.getKm();
         String costText = text(b.etCost.getText());
 
         b.tilServiceType.setError(selectedType == null ? getString(R.string.error_required) : null);

@@ -51,11 +51,8 @@ public class RemindersActivity extends BaseActivity implements ReminderAdapter.L
         adapter = new ReminderAdapter(this);
         b.recyclerReminders.setLayoutManager(new LinearLayoutManager(this));
         b.recyclerReminders.setAdapter(adapter);
-        b.fabAddReminder.setOnClickListener(v -> {
-            Intent i = new Intent(this, AddEditReminderActivity.class);
-            if (vehicleId > 0) i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
-            startActivity(i);
-        });
+        b.fabAddReminder.setOnClickListener(v -> openNewReminder());
+        b.btnEmptyAdd.setOnClickListener(v -> openNewReminder());
     }
 
     @Override
@@ -83,7 +80,14 @@ public class RemindersActivity extends BaseActivity implements ReminderAdapter.L
         }, d -> {
             adapter.setItems(d.reminders, d.stats);
             b.emptyState.setVisibility(d.reminders.isEmpty() ? View.VISIBLE : View.GONE);
+            if (d.reminders.isEmpty()) b.fabAddReminder.hide(); else b.fabAddReminder.show();
         });
+    }
+
+    private void openNewReminder() {
+        Intent i = new Intent(this, AddEditReminderActivity.class);
+        if (vehicleId > 0) i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
+        startActivity(i);
     }
 
     @Override

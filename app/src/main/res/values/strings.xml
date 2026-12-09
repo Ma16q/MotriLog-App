@@ -39,7 +39,7 @@
     <string name="rate_source_estimate">Estimated from your monthly km • update the odometer for better accuracy</string>
     <string name="about_text">Vehicle maintenance &amp; expense tracker\nCS 526 Mobile Application Programming • v1.0</string>
     <string name="add_vehicle">Add vehicle</string>
-    <string name="empty_vehicles">No vehicles yet.\nTap \"Add vehicle\" to start.</string>
+    <string name="empty_vehicles">No vehicles yet.\nAdd your car to start tracking its services.</string>
     <string name="next_reminder">Next: %1$s – %2$s</string>
     <string name="no_upcoming_reminders">No upcoming reminders</string>
 
@@ -61,8 +61,8 @@
     <string name="average_measured">About %1$s km per day (from your odometer readings)</string>
     <string name="average_from_estimate">About %1$s km per day (from your monthly estimate)</string>
     <string name="odometer_estimated_today">≈ %1$s today</string>
-    <string name="hint_monthly_km">About how many km per month? (optional)</string>
-    <string name="helper_monthly_km">Used to estimate due dates until you have two weeks of odometer readings.</string>
+    <string name="hint_monthly_km">Average distance per month (optional)</string>
+    <string name="helper_monthly_km">Used to work out when your next service is due, until you have two weeks of odometer readings. Example: 1500</string>
     <string name="total_spent">Total spent: %1$s</string>
     <string name="update_odometer">Update odometer</string>
     <string name="current_odometer_is">Current odometer: %1$s</string>
@@ -76,7 +76,7 @@
     <!-- Service record form -->
     <string name="hint_service_type">Service type</string>
     <string name="hint_date">Date</string>
-    <string name="hint_cost">Cost (SAR)</string>
+    <string name="hint_cost">Cost</string>
     <string name="hint_workshop_name">Workshop name</string>
     <string name="hint_workshop_phone">Workshop phone</string>
     <string name="hint_notes">Notes</string>
@@ -172,6 +172,32 @@
     <string name="notification_title">%1$s – %2$s</string>
     <string name="odometer_prompt_title">Update your odometer</string>
     <string name="odometer_prompt_text">Enter the current reading so your reminders stay accurate.</string>
+
+    <!-- Units and inputs -->
+    <string name="unit_km">km</string>
+    <string name="unit_thousand_km">thousand</string>
+    <string name="unit_km_month">km / month</string>
+    <string name="odometer_equals">= %1$s</string>
+    <string name="currency">SAR</string>
+
+    <!-- Empty states -->
+    <string name="add_first_vehicle">Add your first car</string>
+    <string name="add_first_service">Add the first service</string>
+    <string name="add_first_reminder">Add a reminder</string>
+
+    <!-- Tutorial -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="show_tutorial">Show the tutorial again</string>
+    <string name="onboarding_1_title">Welcome to MotriLog</string>
+    <string name="onboarding_1_body">Your car\'s service log, costs and renewal dates in one place.</string>
+    <string name="onboarding_2_title">Log every service</string>
+    <string name="onboarding_2_body">Add your car, then record each service with its cost, odometer reading and a photo of the receipt.</string>
+    <string name="onboarding_3_title">Know what\'s left</string>
+    <string name="onboarding_3_body">Tell us roughly how far you drive each month. MotriLog works out how many km are left until each service.</string>
+    <string name="onboarding_4_title">We\'ll remind you on time</string>
+    <string name="onboarding_4_body">You\'ll get a notification when a service is near (about 500 km before), and a week before your inspection, registration or insurance expires.</string>
 
     <!-- Errors -->
     <string name="error_required">Required</string>

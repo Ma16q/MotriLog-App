@@ -16,6 +16,7 @@ import com.motrilog.app.reminder.ReminderScheduler;
 import com.motrilog.app.util.AppExecutors;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
+import com.motrilog.app.util.OdometerInput;
 import com.motrilog.app.util.ServiceTypes;
 
 import java.time.LocalDate;
@@ -40,6 +41,7 @@ public class AddEditReminderActivity extends BaseActivity {
     private Vehicle selectedVehicle;
     private int selectedKind = -1;
     private LocalDate dueDate;
+    private OdometerInput dueOdometer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +53,7 @@ public class AddEditReminderActivity extends BaseActivity {
         long id = getIntent().getLongExtra(EXTRA_REMINDER_ID, -1);
         if (id > 0) reminder = db.getReminder(id);
         enableUp(reminder == null ? R.string.title_add_reminder : R.string.title_edit_reminder);
+        dueOdometer = new OdometerInput(b.dueOdometerInput, R.string.hint_due_odometer);
 
         vehicles = db.getAllVehicles();
         if (vehicles.isEmpty()) {
@@ -121,7 +124,7 @@ public class AddEditReminderActivity extends BaseActivity {
         if (selectedKind >= 0) b.dropKind.setText(b.dropKind.getAdapter().getItem(selectedKind).toString(), false);
         dueDate = DateUtils.parse(r.dueDate);
         b.etDueDate.setText(DateUtils.display(dueDate));
-        b.etDueOdometer.setText(Format.plain(r.dueOdometer));
+        dueOdometer.setKm(r.dueOdometer);
         b.etRepeatDays.setText(r.repeatDays > 0 ? String.valueOf(r.repeatDays) : "");
         b.etRepeatKm.setText(r.repeatKm > 0 ? String.valueOf(r.repeatKm) : "");
     }
@@ -153,12 +156,12 @@ public class AddEditReminderActivity extends BaseActivity {
             dueDate = days > 0 ? DateUtils.today().plusDays(days) : null;
             b.etDueDate.setText(DateUtils.display(dueDate));
             long odo = selectedVehicle != null ? selectedVehicle.currentOdometer : 0;
-            b.etDueOdometer.setText(km > 0 && odo > 0 ? String.valueOf(odo + km) : "");
+            dueOdometer.setKm(km > 0 && odo > 0 ? odo + km : 0);
         } else {
             // Documents: the user enters the expiry date
             dueDate = null;
             b.etDueDate.setText("");
-            b.etDueOdometer.setText("");
+            dueOdometer.setKm(0);
         }
     }
 
@@ -180,10 +183,10 @@ public class AddEditReminderActivity extends BaseActivity {
     }
 
     private void save() {
-        long dueOdometer = Format.parseLong(b.etDueOdometer.getText());
+        long dueKm = dueOdometer.getKm();
         b.tilVehicle.setError(selectedVehicle == null ? getString(R.string.error_required) : null);
         b.tilKind.setError(selectedKind < 0 ? getString(R.string.error_required) : null);
-        boolean hasDue = dueDate != null || dueOdometer > 0;
+        boolean hasDue = dueDate != null || dueKm > 0;
         b.tilDueDate.setError(hasDue ? null : getString(R.string.error_due_needed));
         if (selectedVehicle == null || selectedKind < 0 || !hasDue) return;
 
@@ -197,7 +200,7 @@ public class AddEditReminderActivity extends BaseActivity {
             r.title = ServiceTypes.ALL.get(selectedKind - DOCUMENT_TYPES.length).key;
         }
         r.dueDate = dueDate != null ? dueDate.toString() : null;
-        r.dueOdometer = dueOdometer;
+        r.dueOdometer = dueKm;
         r.repeatDays = (int) Format.parseLong(b.etRepeatDays.getText());
         r.repeatKm = (int) Format.parseLong(b.etRepeatKm.getText());
         r.active = true;
