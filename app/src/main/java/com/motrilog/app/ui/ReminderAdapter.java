@@ -64,14 +64,19 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.Holder
         int status = r.active ? ReminderLogic.status(r, s) : -1;
         int colorRes = r.active ? StatusColors.color(status) : R.color.status_off;
         h.b.tvStatus.setText(r.active ? StatusColors.label(status) : R.string.status_off);
-        h.b.tvStatus.setTextColor(ContextCompat.getColor(c, colorRes));
+        int color = ContextCompat.getColor(c, colorRes);
+        h.b.tvStatus.setTextColor(color);
+        h.b.tvStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(color, 28)));
+        int fill = ContextCompat.getColor(c, r.active ? StatusColors.fill(status) : R.color.status_off_fill);
+        h.b.viewStrip.setBackgroundColor(fill);
 
         int percent = r.active ? ReminderLogic.percentUsed(r, s) : -1;
         if (percent >= 0) {
             h.b.progressInterval.setVisibility(View.VISIBLE);
             h.b.tvPercent.setVisibility(View.VISIBLE);
             h.b.progressInterval.setProgressCompat(percent, false);
-            h.b.progressInterval.setIndicatorColor(ContextCompat.getColor(c, colorRes));
+            h.b.progressInterval.setIndicatorColor(fill);
             h.b.tvPercent.setText(c.getString(R.string.percent_used, percent));
         } else {
             h.b.progressInterval.setVisibility(View.GONE);

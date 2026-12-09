@@ -3,14 +3,17 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_reminders"
+        android:icon="@drawable/ic_bell"
         android:title="@string/title_reminders"
-        app:showAsAction="ifRoom|withText" />
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_reports"
+        android:icon="@drawable/ic_chart"
         android:title="@string/title_reports"
-        app:showAsAction="never" />
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_settings"
+        android:icon="@drawable/ic_settings"
         android:title="@string/title_settings"
-        app:showAsAction="never" />
+        app:showAsAction="ifRoom" />
 </menu>

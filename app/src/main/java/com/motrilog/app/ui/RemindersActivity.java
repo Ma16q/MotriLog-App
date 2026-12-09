@@ -82,7 +82,7 @@ public class RemindersActivity extends BaseActivity implements ReminderAdapter.L
             return d;
         }, d -> {
             adapter.setItems(d.reminders, d.stats);
-            b.tvEmpty.setVisibility(d.reminders.isEmpty() ? View.VISIBLE : View.GONE);
+            b.emptyState.setVisibility(d.reminders.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
 

@@ -107,24 +107,21 @@ public class VehicleDetailsActivity extends BaseActivity {
         }
         b.tvVehicleName.setText(vehicle.displayName());
         b.tvPlate.setText(vehicle.plateNumber);
-        String odo = getString(R.string.odometer_value, Format.km(this, vehicle.currentOdometer));
-        if (d.stats.lastReadingDate != null) odo += " (" + DateUtils.display(d.stats.lastReadingDate) + ")";
-        b.tvOdometer.setText(odo);
-
+        b.tvPlate.setVisibility(vehicle.plateNumber == null || vehicle.plateNumber.isEmpty() ? View.GONE : View.VISIBLE);
+        long estimated = d.stats.estimatedOdometer();
+        b.tvOdometer.setText((estimated > vehicle.currentOdometer ? "≈ " : "") + Format.km(this, estimated));
         if (d.stats.hasRate()) {
-            String rate = String.format(Locale.getDefault(), "%.0f", d.stats.kmPerDay);
-            String text = getString(d.stats.measured ? R.string.average_measured : R.string.average_from_estimate, rate);
-            long estimated = d.stats.estimatedOdometer();
-            if (estimated > vehicle.currentOdometer) {
-                text += "\n" + getString(R.string.odometer_estimated_today, Format.km(this, estimated));
-            }
-            b.tvAverage.setText(text);
+            b.tvAverage.setText(Format.km(this, Math.round(d.stats.kmPerDay)));
+            b.tvRateSource.setText(d.stats.measured
+                    ? getString(R.string.rate_source_measured, DateUtils.display(d.stats.lastReadingDate))
+                    : getString(R.string.rate_source_estimate));
         } else {
-            b.tvAverage.setText(R.string.average_unknown);
+            b.tvAverage.setText("—");
+            b.tvRateSource.setText(R.string.average_unknown);
         }
-        b.tvTotalCost.setText(getString(R.string.total_spent, Format.money(this, d.total)));
+        b.tvTotalCost.setText(Format.money(this, d.total));
         adapter.setItems(d.records);
-        b.tvEmpty.setVisibility(d.records.isEmpty() ? View.VISIBLE : View.GONE);
+        b.emptyState.setVisibility(d.records.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void showOdometerDialog() {

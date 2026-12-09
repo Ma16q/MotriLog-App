@@ -30,6 +30,14 @@
     <string name="spent_this_month">Spent this month</string>
     <string name="spent_this_year">Spent this year</string>
     <string name="my_vehicles">My vehicles</string>
+    <string name="stat_vehicles">Vehicles</string>
+    <string name="stat_attention">Need attention</string>
+    <string name="label_odometer_today">Odometer today</string>
+    <string name="label_per_day">Per day</string>
+    <string name="label_total_spent">Total spent</string>
+    <string name="rate_source_measured">Estimated from your odometer readings • last reading %1$s</string>
+    <string name="rate_source_estimate">Estimated from your monthly km • update the odometer for better accuracy</string>
+    <string name="about_text">Vehicle maintenance &amp; expense tracker\nCS 526 Mobile Application Programming • v1.0</string>
     <string name="add_vehicle">Add vehicle</string>
     <string name="empty_vehicles">No vehicles yet.\nTap \"Add vehicle\" to start.</string>
     <string name="next_reminder">Next: %1$s – %2$s</string>
@@ -52,7 +60,7 @@
     <string name="average_unknown">Add your km per month (Edit vehicle) or update the odometer to estimate due dates</string>
     <string name="average_measured">About %1$s km per day (from your odometer readings)</string>
     <string name="average_from_estimate">About %1$s km per day (from your monthly estimate)</string>
-    <string name="odometer_estimated_today">≈ %1$s today (estimated)</string>
+    <string name="odometer_estimated_today">≈ %1$s today</string>
     <string name="hint_monthly_km">About how many km per month? (optional)</string>
     <string name="helper_monthly_km">Used to estimate due dates until you have two weeks of odometer readings.</string>
     <string name="total_spent">Total spent: %1$s</string>

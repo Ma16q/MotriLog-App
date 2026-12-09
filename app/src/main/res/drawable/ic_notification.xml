@@ -1,10 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MotriLog mark: a 5-segment service gauge; the needle is a check mark ("on time"). Generated, do not edit by hand. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:tint="@android:color/white"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M18.92,6.01C18.72,5.42 18.16,5 17.5,5h-11c-0.66,0 -1.21,0.42 -1.42,1.01L3,12v8c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h12v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-8l-2.08,-5.99zM6.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5S5.67,13 6.5,13s1.5,0.67 1.5,1.5S7.33,16 6.5,16zM17.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5s0.67,-1.5 1.5,-1.5 1.5,0.67 1.5,1.5 -0.67,1.5 -1.5,1.5zM5,11l1.5,-4.5h11L19,11L5,11z" />
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M34.22,70.59 A24,24 0 0,1 30.01,57.63" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" />
+    <path android:pathData="M31.38,48.99 A24,24 0 0,1 39.39,37.96" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" />
+    <path android:pathData="M47.18,33.99 A24,24 0 0,1 60.82,33.99" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" />
+    <path android:pathData="M68.61,37.96 A24,24 0 0,1 76.62,48.99" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" />
+    <path android:pathData="M77.99,57.63 A24,24 0 0,1 73.78,70.59" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" />
+    <path android:pathData="M43.00,56.00 L50.50,63.50 L60.49,43.90" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

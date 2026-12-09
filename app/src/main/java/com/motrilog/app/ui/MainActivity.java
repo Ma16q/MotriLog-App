@@ -47,6 +47,7 @@ public class MainActivity extends BaseActivity {
     private static class DashboardData {
         double monthTotal;
         double yearTotal;
+        int attention; // reminders overdue or due soon
         final List<VehicleAdapter.Row> rows = new ArrayList<>();
     }
 
@@ -114,6 +115,11 @@ public class MainActivity extends BaseActivity {
                 row.percent = ReminderLogic.percentUsed(next, stats);
                 row.status = ReminderLogic.status(next, stats);
             }
+            for (Reminder r : db.getRemindersForVehicle(v.id)) {
+                if (!r.active) continue;
+                int st = ReminderLogic.status(r, stats);
+                if (st == ReminderLogic.STATUS_OVERDUE || st == ReminderLogic.STATUS_SOON) d.attention++;
+            }
             d.rows.add(row);
         }
         return d;
@@ -122,8 +128,10 @@ public class MainActivity extends BaseActivity {
     private void show(DashboardData d) {
         b.tvMonthTotal.setText(Format.money(this, d.monthTotal));
         b.tvYearTotal.setText(Format.money(this, d.yearTotal));
+        b.tvVehicleCount.setText(String.valueOf(d.rows.size()));
+        b.tvAttention.setText(String.valueOf(d.attention));
         adapter.setItems(d.rows);
-        b.tvEmpty.setVisibility(d.rows.isEmpty() ? View.VISIBLE : View.GONE);
+        b.emptyState.setVisibility(d.rows.isEmpty() ? View.VISIBLE : View.GONE);
         firstLoadDone = true;
     }
 

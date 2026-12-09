@@ -22,6 +22,20 @@ final class StatusColors {
         }
     }
 
+    /** Brighter colour for bars, strips and dots. */
+    static int fill(int status) {
+        switch (status) {
+            case ReminderLogic.STATUS_OVERDUE:
+                return R.color.status_overdue_fill;
+            case ReminderLogic.STATUS_SOON:
+                return R.color.status_soon_fill;
+            case ReminderLogic.STATUS_OK:
+                return R.color.status_ok_fill;
+            default:
+                return R.color.status_off_fill;
+        }
+    }
+
     static int label(int status) {
         switch (status) {
             case ReminderLogic.STATUS_OVERDUE:

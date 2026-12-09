@@ -1,12 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- MotriLog palette: "the car's dashboard". Navy = instrument cluster, amber = signal light,
+     green / orange / red = the dashboard's status lights. -->
 <resources>
-    <color name="brand_primary">#1E4E79</color>
-    <color name="brand_primary_dark">#143654</color>
-    <color name="brand_accent">#F28C28</color>
-    <color name="text_secondary">#5F6B76</color>
-    <color name="status_overdue">#C62828</color>
-    <color name="status_soon">#E65100</color>
-    <color name="status_ok">#2E7D32</color>
-    <color name="status_off">#78858F</color>
-    <color name="launcher_background">#1E4E79</color>
+    <!-- Brand -->
+    <color name="navy_900">#0B1F33</color>
+    <color name="navy_700">#0E2A47</color>
+    <color name="navy_500">#17395C</color>
+    <color name="navy_100">#DCE6F2</color>
+    <color name="amber_500">#F5A524</color>
+    <color name="amber_700">#8F5500</color>
+    <color name="amber_100">#FDEBC8</color>
+
+    <!-- Primary for buttons, switches and focused fields (lighter in dark mode) -->
+    <color name="primary">#0E2A47</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <!-- Neutrals -->
+    <color name="ink">#13202E</color>
+    <color name="ink_secondary">#5B6B7B</color>
+    <color name="background">#F3F5F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_high">#EDF0F4</color>
+    <color name="outline">#C9D1DA</color>
+    <color name="outline_soft">#E4E8ED</color>
+    <color name="track">#1A5B6B7B</color>
+
+    <!-- Status lights -->
+    <color name="status_ok">#17784A</color>
+    <color name="status_soon">#9C5000</color>
+    <color name="status_overdue">#BF2C2C</color>
+    <color name="status_off">#5F6B77</color>
+
+    <!-- Status fills: bars, strips, dots (graphics, 3:1). The colours above are for text (4.5:1). -->
+    <color name="status_ok_fill">#1F9D62</color>
+    <color name="status_soon_fill">#E88A0C</color>
+    <color name="status_overdue_fill">#D93F3F</color>
+    <color name="status_off_fill">#8794A1</color>
+
+    <!-- On dark (hero panels) -->
+    <color name="on_dark">#FFFFFF</color>
+    <color name="on_dark_secondary">#B3FFFFFF</color>
+    <color name="on_dark_line">#33FFFFFF</color>
+
+    <!-- Kept for the launcher / splash -->
+    <color name="launcher_background">#0B1F33</color>
+    <color name="brand_accent">#F5A524</color>
+    <color name="brand_primary">#0E2A47</color>
+    <color name="text_secondary">#5B6B7B</color>
 </resources>

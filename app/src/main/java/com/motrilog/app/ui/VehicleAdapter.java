@@ -60,17 +60,22 @@ public class VehicleAdapter extends RecyclerView.Adapter<VehicleAdapter.Holder> 
         Context c = h.itemView.getContext();
         Row row = rows.get(position);
         Vehicle v = row.vehicle;
-        h.b.tvVehicleName.setText(v.displayName());
+        h.b.tvVehicleName.setText(v.make + " " + v.model);
         h.b.tvPlate.setText(v.plateNumber);
+        h.b.tvPlate.setVisibility(v.plateNumber == null || v.plateNumber.isEmpty() ? View.GONE : View.VISIBLE);
         long estimated = row.stats.estimatedOdometer();
-        h.b.tvOdometer.setText(estimated > v.currentOdometer
+        String odo = estimated > v.currentOdometer
                 ? c.getString(R.string.odometer_estimated_today, Format.km(c, estimated))
-                : Format.km(c, v.currentOdometer));
+                : Format.km(c, v.currentOdometer);
+        h.b.tvOdometer.setText(v.year > 0 ? v.year + "  •  " + odo : odo);
         h.b.tvNextReminder.setText(row.nextText);
+        int statusColor = ContextCompat.getColor(c, row.percent >= 0 || row.status > 0
+                ? StatusColors.fill(row.status) : R.color.status_off_fill);
+        h.b.viewStatusDot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(statusColor));
         if (row.percent >= 0) {
             h.b.progressNext.setVisibility(View.VISIBLE);
             h.b.progressNext.setProgressCompat(row.percent, false);
-            h.b.progressNext.setIndicatorColor(ContextCompat.getColor(c, StatusColors.color(row.status)));
+            h.b.progressNext.setIndicatorColor(statusColor);
         } else {
             h.b.progressNext.setVisibility(View.GONE);
         }

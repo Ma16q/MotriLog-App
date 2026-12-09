@@ -3,16 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:elevation="4dp">
+    android:background="@color/navy_700">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
-        style="@style/Widget.MaterialComponents.Toolbar.Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/navy_700"
         android:minHeight="?attr/actionBarSize"
-        android:theme="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.MaterialComponents.Light" />
+        android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.Material3.Light"
+        app:titleTextAppearance="?attr/textAppearanceTitleLarge"
+        app:titleTextColor="@color/on_dark" />
 
     <!-- Shown while a screen loads its data on the background thread. -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -22,7 +24,7 @@
         android:layout_gravity="bottom"
         android:indeterminate="true"
         android:visibility="gone"
-        app:indicatorColor="@color/brand_accent"
+        app:indicatorColor="@color/amber_500"
         app:minHideDelay="400"
         app:trackColor="@android:color/transparent" />
 </FrameLayout>

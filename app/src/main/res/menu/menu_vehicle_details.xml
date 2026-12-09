@@ -3,10 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_reminders"
+        android:icon="@drawable/ic_bell"
         android:title="@string/title_reminders"
-        app:showAsAction="ifRoom|withText" />
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_edit"
+        android:icon="@drawable/ic_edit"
         android:title="@string/edit_vehicle"
-        app:showAsAction="never" />
+        app:showAsAction="ifRoom" />
 </menu>

@@ -34,6 +34,14 @@
     <string name="spent_this_month">مصروف هذا الشهر</string>
     <string name="spent_this_year">مصروف هذه السنة</string>
     <string name="my_vehicles">سياراتي</string>
+    <string name="stat_vehicles">السيارات</string>
+    <string name="stat_attention">تحتاج انتباه</string>
+    <string name="label_odometer_today">العداد اليوم</string>
+    <string name="label_per_day">يوميًا</string>
+    <string name="label_total_spent">إجمالي المصروف</string>
+    <string name="rate_source_measured">تقدير من قراءات العداد • آخر قراءة %1$s</string>
+    <string name="rate_source_estimate">تقدير من مسافتك الشهرية • حدّث العداد لدقة أعلى</string>
+    <string name="about_text">متابعة صيانة ومصاريف السيارة\nCS 526 برمجة تطبيقات الجوال • الإصدار 1.0</string>
     <string name="add_vehicle">إضافة سيارة</string>
     <string name="empty_vehicles">لا توجد سيارات بعد.\nاضغط \"إضافة سيارة\" للبدء.</string>
     <string name="next_reminder">القادم: %1$s – %2$s</string>
@@ -56,7 +64,7 @@
     <string name="average_unknown">أضف مسافتك الشهرية (تعديل السيارة) أو حدّث العداد لتقدير المواعيد</string>
     <string name="average_measured">حوالي %1$s كم يوميًا (من قراءات العداد)</string>
     <string name="average_from_estimate">حوالي %1$s كم يوميًا (من تقديرك الشهري)</string>
-    <string name="odometer_estimated_today">≈ %1$s اليوم (تقديري)</string>
+    <string name="odometer_estimated_today">≈ %1$s اليوم</string>
     <string name="hint_monthly_km">كم كيلو تمشي تقريبًا في الشهر؟ (اختياري)</string>
     <string name="helper_monthly_km">يُستخدم لتقدير المواعيد إلى أن تتوفر قراءات عداد لمدة أسبوعين.</string>
     <string name="total_spent">إجمالي المصروف: %1$s</string>
