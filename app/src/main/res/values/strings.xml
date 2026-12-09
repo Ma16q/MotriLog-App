@@ -173,6 +173,9 @@
     <string name="odometer_prompt_title">Update your odometer</string>
     <string name="odometer_prompt_text">Enter the current reading so your reminders stay accurate.</string>
 
+    <string name="app_wordmark" translatable="false">MotriLog</string>
+    <string name="tagline">Your car\'s service log, always on time.</string>
+
     <!-- Units and inputs -->
     <string name="unit_km">km</string>
     <string name="unit_thousand_km">thousand</string>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_onboarding"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <com.motrilog.app.ui.widget.GaugeView
+        android:id="@+id/gauge"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/odometerRow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:alpha="0"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.motrilog.app.ui.widget.OdometerView
+            android:id="@+id/odometer"
+            android:layout_width="232dp"
+            android:layout_height="56dp" />
+
+        <TextView
+            android:id="@+id/tvUnit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/unit_km"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/on_dark_secondary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvWordmark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:alpha="0"
+        android:textColor="@color/on_dark"
+        android:textSize="34sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvTagline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:alpha="0"
+        android:text="@string/tagline"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/on_dark_secondary" />
+</LinearLayout>

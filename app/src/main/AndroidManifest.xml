@@ -28,16 +28,20 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MotriLog">
 
+        <!-- Animated launch screen (gauge + odometer), then MainActivity -->
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.MotriLog.Starting"
-            android:launchMode="singleTop">
+            android:theme="@style/Theme.MotriLog.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
         <activity
             android:name=".ui.OnboardingActivity"
             android:theme="@style/Theme.MotriLog" />

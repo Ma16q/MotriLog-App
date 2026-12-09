@@ -13,7 +13,6 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
-import androidx.core.splashscreen.SplashScreen;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.motrilog.app.R;
@@ -36,8 +35,6 @@ public class MainActivity extends BaseActivity {
     private ActivityMainBinding b;
     private DatabaseHelper db;
     private VehicleAdapter adapter;
-    /** The splash screen stays until the first data load is finished. */
-    private boolean firstLoadDone;
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -53,9 +50,7 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        splash.setKeepOnScreenCondition(() -> !firstLoadDone);
 
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
@@ -140,7 +135,6 @@ public class MainActivity extends BaseActivity {
         b.emptyState.setVisibility(d.rows.isEmpty() ? View.VISIBLE : View.GONE);
         // With no vehicles the big button in the middle is the only "add" action.
         if (d.rows.isEmpty()) b.fabAddVehicle.hide(); else b.fabAddVehicle.show();
-        firstLoadDone = true;
     }
 
     private void askNotificationPermission() {

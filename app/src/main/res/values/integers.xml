@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Motri" | "Log": where the amber part of the wordmark starts -->
+    <integer name="wordmark_split">5</integer>
+</resources>

@@ -18,7 +18,7 @@ locks files in the build folder and breaks the build. The APK is at:
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `Reminder`, `OdometerReading` |
 | `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 2): 4 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer) |
-| `ui` | 9 Activities + 3 RecyclerView adapters + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
+| `ui` | 10 Activities + 3 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
 | `util` | `AppExecutors` (background database thread), `CarCatalog` (makes and models), `OdometerInput` (km / thousand km field), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
 
@@ -26,6 +26,7 @@ locks files in the build folder and breaks the build. The APK is at:
 
 | Activity | Purpose |
 |---|---|
+| `SplashActivity` | Launcher: animated gauge (ignition sweep → check mark) and rolling odometer, then MainActivity |
 | `MainActivity` | Dashboard: month/year cost, vehicle list, next reminder |
 | `AddEditVehicleActivity` | Add / edit / delete a vehicle |
 | `VehicleDetailsActivity` | Vehicle info, service history, update odometer, find workshops (map) |
@@ -62,7 +63,7 @@ locks files in the build folder and breaks the build. The APK is at:
 
 - All database work runs on one background thread (`AppExecutors`); results go back to the UI thread.
 - Every screen shows a progress bar under the toolbar while it loads (`BaseActivity.loadInBackground()`).
-- The splash screen (core-splashscreen) stays until the dashboard data is loaded.
+- The launch animation reads the odometer to show from SQLite on the database thread while the gauge animates.
 - Reminder and vehicle cards show a progress bar of how much of the service interval is used.
 
 ## Car make logos

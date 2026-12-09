@@ -177,6 +177,8 @@
     <string name="odometer_prompt_title">حدّث عداد سيارتك</string>
     <string name="odometer_prompt_text">أدخل القراءة الحالية لتبقى التذكيرات دقيقة.</string>
 
+    <string name="tagline">سجل صيانة سيارتك، دايمًا في وقتها.</string>
+
     <!-- Units and inputs -->
     <string name="unit_km">كم</string>
     <string name="unit_thousand_km">ألف كم</string>
