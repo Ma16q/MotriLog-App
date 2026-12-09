@@ -14,6 +14,7 @@ import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.databinding.ItemReminderBinding;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.reminder.ReminderLogic;
+import com.motrilog.app.util.CarCatalog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +59,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.Holder
         DrivingStats s = statsByVehicle.get(r.vehicleId);
 
         h.b.tvTitle.setText(ReminderLogic.label(c, r));
-        h.b.tvVehicle.setText(r.vehicleName);
+        h.b.tvVehicle.setText(CarCatalog.vehicleName(c, r.vehicleMake, r.vehicleModel, 0));
         h.b.tvDue.setText(ReminderLogic.describeDue(c, r, s));
 
         int status = r.active ? ReminderLogic.status(r, s) : -1;

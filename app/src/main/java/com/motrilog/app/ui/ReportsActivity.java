@@ -10,6 +10,7 @@ import com.motrilog.app.data.DatabaseHelper;
 import com.motrilog.app.databinding.ActivityReportsBinding;
 import com.motrilog.app.databinding.ItemMonthRowBinding;
 import com.motrilog.app.model.Vehicle;
+import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.Format;
 
 import java.time.Month;
@@ -40,7 +41,7 @@ public class ReportsActivity extends BaseActivity {
         vehicles = db.getAllVehicles();
         String[] vehicleItems = new String[vehicles.size() + 1];
         vehicleItems[0] = getString(R.string.all_vehicles);
-        for (int i = 0; i < vehicles.size(); i++) vehicleItems[i + 1] = vehicles.get(i).displayName();
+        for (int i = 0; i < vehicles.size(); i++) vehicleItems[i + 1] = CarCatalog.vehicleName(this, vehicles.get(i).make, vehicles.get(i).model, vehicles.get(i).year);
         vehicleLabel = vehicleItems[0];
         b.dropVehicle.setSimpleItems(vehicleItems);
         b.dropVehicle.setText(vehicleItems[0], false);

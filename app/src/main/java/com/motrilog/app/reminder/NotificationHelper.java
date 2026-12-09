@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DrivingStats;
 import com.motrilog.app.model.Reminder;
+import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.ui.MainActivity;
 import com.motrilog.app.ui.RemindersActivity;
 
@@ -41,7 +42,7 @@ public final class NotificationHelper {
         PendingIntent pi = PendingIntent.getActivity(c, (int) r.id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String title = c.getString(R.string.notification_title, ReminderLogic.label(c, r), r.vehicleName);
+        String title = c.getString(R.string.notification_title, ReminderLogic.label(c, r), CarCatalog.vehicleName(c, r.vehicleMake, r.vehicleModel, 0));
         String text = ReminderLogic.describeDue(c, r, stats);
         notify(c, (int) r.id, new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)

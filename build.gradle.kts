@@ -3,9 +3,11 @@ plugins {
 }
 
 // Keep build output outside OneDrive: OneDrive sync locks files in "build" and breaks the build.
-val localAppData: String? = System.getenv("LOCALAPPDATA")
-if (localAppData != null) {
+// MOTRILOG_BUILD_DIR can point a command-line build elsewhere, so it does not clash with Android Studio.
+val buildRoot: String? = System.getenv("MOTRILOG_BUILD_DIR")
+    ?: System.getenv("LOCALAPPDATA")?.let { "$it/MotriLogBuild" }
+if (buildRoot != null) {
     allprojects {
-        layout.buildDirectory.set(file("$localAppData/MotriLogBuild/${project.name}"))
+        layout.buildDirectory.set(file("$buildRoot/${project.name}"))
     }
 }

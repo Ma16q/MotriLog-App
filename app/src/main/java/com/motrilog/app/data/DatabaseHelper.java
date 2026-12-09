@@ -236,7 +236,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ------------------------------------------------------------------ reminders
 
-    private static final String REMINDER_SELECT = "SELECT r.*, v.make || ' ' || v.model AS vehicle_name, "
+    private static final String REMINDER_SELECT = "SELECT r.*, v.make || ' ' || v.model AS vehicle_name, v.make AS vehicle_make, v.model AS vehicle_model, "
             + "v.current_odometer AS vehicle_odometer FROM " + T_REMINDERS + " r JOIN " + T_VEHICLES
             + " v ON v.id = r.vehicle_id ";
 
@@ -313,6 +313,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         r.active = c.getInt(c.getColumnIndexOrThrow("is_active")) == 1;
         r.notified = c.getInt(c.getColumnIndexOrThrow("notified")) == 1;
         r.vehicleName = c.getString(c.getColumnIndexOrThrow("vehicle_name"));
+        r.vehicleMake = c.getString(c.getColumnIndexOrThrow("vehicle_make"));
+        r.vehicleModel = c.getString(c.getColumnIndexOrThrow("vehicle_model"));
         r.vehicleOdometer = c.getLong(c.getColumnIndexOrThrow("vehicle_odometer"));
         return r;
     }

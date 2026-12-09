@@ -14,6 +14,7 @@ import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
 import com.motrilog.app.util.AppExecutors;
+import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
 import com.motrilog.app.util.OdometerInput;
@@ -66,7 +67,7 @@ public class AddEditReminderActivity extends BaseActivity {
         String[] names = new String[vehicles.size()];
         for (int i = 0; i < names.length; i++) {
             Vehicle v = vehicles.get(i);
-            names[i] = v.displayName() + (v.plateNumber == null || v.plateNumber.isEmpty() ? "" : " (" + v.plateNumber + ")");
+            names[i] = CarCatalog.vehicleName(this, v.make, v.model, v.year) + (v.plateNumber == null || v.plateNumber.isEmpty() ? "" : " (" + v.plateNumber + ")");
         }
         b.dropVehicle.setSimpleItems(names);
         b.dropVehicle.setOnItemClickListener((p, v, pos, i) -> {

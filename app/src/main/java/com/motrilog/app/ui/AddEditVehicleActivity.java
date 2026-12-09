@@ -39,20 +39,25 @@ public class AddEditVehicleActivity extends BaseActivity {
         odometer = new OdometerInput(b.odometerInput, R.string.hint_odometer);
 
         // Suggestions: common makes in Saudi Arabia, and the models of the chosen make.
-        b.etMake.setSimpleItems(CarCatalog.makes());
-        b.etMake.setOnItemClickListener((parent, view, position, rowId) -> updateModels());
+        b.etMake.setSimpleItems(CarCatalog.makeSuggestions(this));
+        b.etMake.setOnItemClickListener((parent, view, position, rowId) -> {
+            // "تويوتا (Toyota)" -> keep "تويوتا" in the field; it is saved as "Toyota".
+            b.etMake.setText(CarCatalog.fromSuggestion(String.valueOf(parent.getItemAtPosition(position))), false);
+            updateModels();
+        });
         b.etMake.setOnFocusChangeListener((view, hasFocus) -> {
             if (!hasFocus) updateModels();
         });
 
         if (vehicle != null && savedInstanceState == null) {
-            b.etMake.setText(vehicle.make, false);
+            b.etMake.setText(CarCatalog.localizedMake(this, vehicle.make), false);
             b.etModel.setText(vehicle.model, false);
             updateModels();
             b.etYear.setText(vehicle.year > 0 ? String.valueOf(vehicle.year) : "");
             b.etPlate.setText(vehicle.plateNumber);
             b.etColor.setText(vehicle.color);
             odometer.setKm(vehicle.currentOdometer);
+            odometer.enableQuickAdd();
             b.etMonthlyKm.setText(vehicle.monthlyKm > 0 ? String.valueOf(vehicle.monthlyKm) : "");
         }
         b.btnSave.setOnClickListener(v -> save());

@@ -40,6 +40,22 @@ public class OdometerInput {
         });
     }
 
+    /**
+     * Shows +1,000 / +5,000 / +10,000 buttons that add to the value in the field,
+     * for updating an odometer that already has a reading.
+     */
+    public void enableQuickAdd() {
+        v.quickAdd.setVisibility(android.view.View.VISIBLE);
+        v.chipAdd1000.setOnClickListener(x -> add(1_000));
+        v.chipAdd5000.setOnClickListener(x -> add(5_000));
+        v.chipAdd10000.setOnClickListener(x -> add(10_000));
+    }
+
+    private void add(long km) {
+        setKm(getKm() + km);
+        v.etOdometer.setSelection(v.etOdometer.length());
+    }
+
     public boolean isThousands() {
         return v.toggleUnit.getCheckedButtonId() == R.id.btnUnitThousand;
     }

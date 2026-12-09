@@ -106,6 +106,7 @@ public class AddEditRecordActivity extends BaseActivity {
             b.etNotes.setText(record.notes);
         } else {
             odometerInput.setKm(vehicle.currentOdometer);
+            odometerInput.enableQuickAdd();
         }
         if (selectedDate == null) selectedDate = DateUtils.today();
         if (selectedType != null) b.dropServiceType.setText(ServiceTypes.label(this, selectedType), false);

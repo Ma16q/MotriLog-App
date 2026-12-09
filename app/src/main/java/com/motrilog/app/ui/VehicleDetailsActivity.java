@@ -26,6 +26,7 @@ import com.motrilog.app.model.MaintenanceRecord;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.reminder.ReminderScheduler;
 import com.motrilog.app.util.AppExecutors;
+import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.DateUtils;
 import com.motrilog.app.util.Format;
 import com.motrilog.app.util.OdometerInput;
@@ -104,7 +105,7 @@ public class VehicleDetailsActivity extends BaseActivity {
             finish();
             return;
         }
-        b.tvVehicleName.setText(vehicle.displayName());
+        b.tvVehicleName.setText(CarCatalog.vehicleName(this, vehicle.make, vehicle.model, vehicle.year));
         b.tvPlate.setText(vehicle.plateNumber);
         b.tvPlate.setVisibility(vehicle.plateNumber == null || vehicle.plateNumber.isEmpty() ? View.GONE : View.VISIBLE);
         long estimated = d.stats.estimatedOdometer();
@@ -133,6 +134,9 @@ public class VehicleDetailsActivity extends BaseActivity {
     private void showOdometerDialog() {
         ViewOdometerInputBinding field = ViewOdometerInputBinding.inflate(getLayoutInflater());
         OdometerInput input = new OdometerInput(field, R.string.hint_odometer);
+        // Start from the current reading; the user edits it or taps +1,000 / +5,000 / +10,000.
+        input.setKm(vehicle.currentOdometer);
+        input.enableQuickAdd();
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         field.getRoot().setPadding(pad, 0, pad, 0);
 

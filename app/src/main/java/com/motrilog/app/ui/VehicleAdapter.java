@@ -61,7 +61,7 @@ public class VehicleAdapter extends RecyclerView.Adapter<VehicleAdapter.Holder> 
         Context c = h.itemView.getContext();
         Row row = rows.get(position);
         Vehicle v = row.vehicle;
-        h.b.tvVehicleName.setText(v.make + " " + v.model);
+        h.b.tvVehicleName.setText(CarCatalog.vehicleName(c, v.make, v.model, 0));
         // Make badge: a licensed logo file if the team added one, else the make's initials.
         int logo = CarCatalog.logoRes(c, v.make);
         String initials = CarCatalog.initials(v.make);

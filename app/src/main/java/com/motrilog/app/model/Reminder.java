@@ -24,6 +24,8 @@ public class Reminder {
 
     // Filled from a JOIN with the vehicles table (not stored in "reminders").
     public String vehicleName;
+    public String vehicleMake;
+    public String vehicleModel;
     public long vehicleOdometer;
 
     public boolean isDocument() {
