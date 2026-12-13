@@ -160,28 +160,38 @@ public final class ReminderLogic {
         DatabaseHelper db = DatabaseHelper.getInstance(c);
         List<Reminder> existing = db.getMaintenanceReminders(vehicleId, serviceType);
         if (!existing.isEmpty()) {
-            for (Reminder r : existing) {
-                if (r.repeatDays == 0 && r.repeatKm == 0) {
-                    r.active = false; // one-time reminder: done
-                } else {
-                    advance(r, date, odometer);
-                }
-                db.updateReminder(r);
-            }
+            updateServiceReminders(db, existing, date, odometer);
         } else if (createIfMissing) {
-            ServiceTypes.Type t = ServiceTypes.find(serviceType);
-            if (t != null && t.hasDefaultInterval()) {
-                Reminder r = new Reminder();
-                r.vehicleId = vehicleId;
-                r.type = Reminder.TYPE_MAINTENANCE;
-                r.title = serviceType;
-                r.repeatDays = t.defaultDays;
-                r.repeatKm = t.defaultKm;
-                advance(r, date, odometer);
-                if (r.active) db.insertReminder(r);
-            }
+            createServiceReminder(db, vehicleId, serviceType, date, odometer);
         }
         ReminderScheduler.scheduleAll(c);
+    }
+
+    private static void updateServiceReminders(DatabaseHelper db, List<Reminder> reminders,
+                                               LocalDate date, long odometer) {
+        for (Reminder reminder : reminders) {
+            if (reminder.repeatDays == 0 && reminder.repeatKm == 0) {
+                reminder.active = false; // Keep the original due values for a completed one-time reminder.
+            } else {
+                advance(reminder, date, odometer);
+            }
+            db.updateReminder(reminder);
+        }
+    }
+
+    private static void createServiceReminder(DatabaseHelper db, long vehicleId, String serviceType,
+                                              LocalDate date, long odometer) {
+        ServiceTypes.Type type = ServiceTypes.find(serviceType);
+        if (type == null || !type.hasDefaultInterval()) return;
+
+        Reminder reminder = new Reminder();
+        reminder.vehicleId = vehicleId;
+        reminder.type = Reminder.TYPE_MAINTENANCE;
+        reminder.title = serviceType;
+        reminder.repeatDays = type.defaultDays;
+        reminder.repeatKm = type.defaultKm;
+        advance(reminder, date, odometer);
+        if (reminder.active) db.insertReminder(reminder);
     }
 
     private static LocalDate earliest(LocalDate a, LocalDate b) {

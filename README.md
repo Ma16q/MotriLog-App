@@ -53,7 +53,8 @@ locks files in the build folder and breaks the build. The APK is at:
 - The odometer today is estimated (last reading + km per day x days since), so "km left" goes down daily.
 - `ReminderScheduler` sets one AlarmManager alarm per active reminder at 9:00: 7 days early for
   inspection, registration and insurance; for services when about 500 km are left (or 3 days before the date).
-- `ReminderReceiver` shows the notification; `BootReceiver` reschedules after a restart.
+- `ReminderReceiver` shows the notification and marks it as sent only if it was shown; if notifications
+  are off, the reminder is shown once they are allowed and the app opens. `BootReceiver` reschedules after a restart.
 - `ReminderCheckService` runs daily to update the estimates and send the monthly
   "update your odometer" notification.
 - Logging a service with "Remind me about the next service" ticked moves that service's
@@ -61,8 +62,8 @@ locks files in the build folder and breaks the build. The APK is at:
 
 ## Threads and progress bars
 
-- All database work runs on one background thread (`AppExecutors`); results go back to the UI thread.
-- Every screen shows a progress bar under the toolbar while it loads (`BaseActivity.loadInBackground()`).
+- List loads and form saves use a single background thread through `AppExecutors`. Some form lookups, such as loading an existing vehicle or checking for a matching reminder, run on the UI thread.
+- Screens using `BaseActivity.loadInBackground()` show a progress bar under the toolbar and receive results on the UI thread.
 - The launch animation reads the odometer to show from SQLite on the database thread while the gauge animates.
 - Reminder and vehicle cards show a progress bar of how much of the service interval is used.
 

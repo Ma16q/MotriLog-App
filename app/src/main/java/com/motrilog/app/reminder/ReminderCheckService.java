@@ -60,8 +60,9 @@ public class ReminderCheckService extends JobService {
         boolean alreadySent = thisMonth.equals(prefs.getString(PREF_LAST_ODOMETER_PROMPT, null));
         boolean hasVehicles = !DatabaseHelper.getInstance(c).getAllVehicles().isEmpty();
         if (today.getDayOfMonth() >= day && !alreadySent && hasVehicles) {
-            NotificationHelper.showOdometerPrompt(c);
-            prefs.edit().putString(PREF_LAST_ODOMETER_PROMPT, thisMonth).apply();
+            if (NotificationHelper.showOdometerPrompt(c)) {
+                prefs.edit().putString(PREF_LAST_ODOMETER_PROMPT, thisMonth).apply();
+            }
         }
     }
 }

@@ -367,6 +367,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         long km = maxReading - minReading;
         double rate = 0;
         boolean measured = false;
+        // Prefer two weeks of readings, then the monthly estimate converted to km/day.
+        // Use a shorter measured interval only when there is no monthly estimate.
         if (days >= DrivingStats.MIN_MEASURED_DAYS && km > 0) {
             rate = (double) km / days;
             measured = true;

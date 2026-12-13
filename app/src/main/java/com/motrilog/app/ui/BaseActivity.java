@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.motrilog.app.R;
 import com.motrilog.app.util.AppExecutors;
@@ -74,6 +75,15 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (loadingBar == null) return;
         if (runningLoads > 0) loadingBar.show();
         else loadingBar.hide();
+    }
+
+    protected void showDeleteDialog(int title, int message, Runnable onDelete) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (dialog, button) -> onDelete.run())
+                .show();
     }
 
     /** Shows the back arrow in the toolbar. */

@@ -21,8 +21,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                 DatabaseHelper db = DatabaseHelper.getInstance(app);
                 Reminder r = db.getReminder(id);
                 if (r != null && r.active && !r.notified) {
-                    NotificationHelper.showReminder(app, r, db.getDrivingStats(r.vehicleId));
-                    db.setReminderNotified(id, true);
+                    boolean shown = NotificationHelper.showReminder(app, r, db.getDrivingStats(r.vehicleId));
+                    // Mark it as sent only if the user really saw it. Otherwise the next
+                    // scheduleAll() (app start, daily check, reboot, any edit) shows it again.
+                    if (shown) db.setReminderNotified(id, true);
                 }
             } finally {
                 result.finish();

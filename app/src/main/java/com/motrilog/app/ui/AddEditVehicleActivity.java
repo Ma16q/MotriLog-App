@@ -5,7 +5,6 @@ import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
 import com.motrilog.app.databinding.ActivityAddEditVehicleBinding;
@@ -106,23 +105,18 @@ public class AddEditVehicleActivity extends BaseActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_vehicle_title)
-                .setMessage(R.string.delete_vehicle_message)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (d, w) -> {
-                    android.content.Context app = getApplicationContext();
-                    long id = vehicle.id;
-                    AppExecutors.db(() -> {
-                        for (Reminder r : db.getRemindersForVehicle(id)) {
-                            ReminderScheduler.cancel(app, r.id);
-                        }
-                        db.deleteVehicle(id);
-                    });
-                    setResult(RESULT_FIRST_USER); // tells VehicleDetailsActivity to close
-                    finish();
-                })
-                .show();
+        showDeleteDialog(R.string.delete_vehicle_title, R.string.delete_vehicle_message, () -> {
+            android.content.Context app = getApplicationContext();
+            long id = vehicle.id;
+            AppExecutors.db(() -> {
+                for (Reminder r : db.getRemindersForVehicle(id)) {
+                    ReminderScheduler.cancel(app, r.id);
+                }
+                db.deleteVehicle(id);
+            });
+            setResult(RESULT_FIRST_USER); // tells VehicleDetailsActivity to close
+            finish();
+        });
     }
 
     private static String text(CharSequence s) {

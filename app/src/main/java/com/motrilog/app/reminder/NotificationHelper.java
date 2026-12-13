@@ -1,17 +1,13 @@
 package com.motrilog.app.reminder;
 
-import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.core.content.ContextCompat;
 
 import com.motrilog.app.R;
 import com.motrilog.app.data.DrivingStats;
@@ -36,7 +32,8 @@ public final class NotificationHelper {
         c.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
-    public static void showReminder(Context c, Reminder r, DrivingStats stats) {
+    /** Returns true only if the notification was actually shown. */
+    public static boolean showReminder(Context c, Reminder r, DrivingStats stats) {
         Intent open = new Intent(c, RemindersActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, (int) r.id, open,
@@ -44,7 +41,7 @@ public final class NotificationHelper {
 
         String title = c.getString(R.string.notification_title, ReminderLogic.label(c, r), CarCatalog.vehicleName(c, r.vehicleMake, r.vehicleModel, 0));
         String text = ReminderLogic.describeDue(c, r, stats);
-        notify(c, (int) r.id, new NotificationCompat.Builder(c, CHANNEL_ID)
+        return notify(c, (int) r.id, new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -53,12 +50,12 @@ public final class NotificationHelper {
                 .setAutoCancel(true));
     }
 
-    public static void showOdometerPrompt(Context c) {
+    public static boolean showOdometerPrompt(Context c) {
         Intent open = new Intent(c, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, ODOMETER_NOTIFICATION_ID, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        notify(c, ODOMETER_NOTIFICATION_ID, new NotificationCompat.Builder(c, CHANNEL_ID)
+        return notify(c, ODOMETER_NOTIFICATION_ID, new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(c.getString(R.string.odometer_prompt_title))
                 .setContentText(c.getString(R.string.odometer_prompt_text))
@@ -66,12 +63,16 @@ public final class NotificationHelper {
                 .setAutoCancel(true));
     }
 
-    private static void notify(Context c, int id, NotificationCompat.Builder builder) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            return; // user did not allow notifications
-        }
-        NotificationManagerCompat.from(c).notify(id, builder.build());
+    /**
+     * Shows the notification if the user allows notifications.
+     * areNotificationsEnabled() is false when the permission was refused
+     * or notifications were turned off in the phone settings.
+     */
+    @SuppressWarnings("MissingPermission")
+    private static boolean notify(Context c, int id, NotificationCompat.Builder builder) {
+        NotificationManagerCompat manager = NotificationManagerCompat.from(c);
+        if (!manager.areNotificationsEnabled()) return false;
+        manager.notify(id, builder.build());
+        return true;
     }
 }

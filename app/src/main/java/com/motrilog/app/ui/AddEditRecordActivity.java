@@ -16,7 +16,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
 import com.motrilog.app.databinding.ActivityAddEditRecordBinding;
@@ -141,26 +140,26 @@ public class AddEditRecordActivity extends BaseActivity {
     private void updateReminderHint() {
         if (record != null) return;
         if (selectedType == null) {
-            b.tvReminderHint.setText(R.string.reminder_hint_pick_type);
-            b.cbReminder.setChecked(false);
-            b.cbReminder.setEnabled(false);
+            showReminderOption(getString(R.string.reminder_hint_pick_type), false);
             return;
         }
-        boolean hasExisting = !db.getMaintenanceReminders(vehicleId, selectedType).isEmpty();
-        ServiceTypes.Type t = ServiceTypes.find(selectedType);
-        if (hasExisting) {
-            b.tvReminderHint.setText(R.string.reminder_hint_existing);
-            b.cbReminder.setEnabled(true);
-            b.cbReminder.setChecked(true);
-        } else if (t != null && t.hasDefaultInterval()) {
-            b.tvReminderHint.setText(getString(R.string.reminder_hint_default, intervalText(t)));
-            b.cbReminder.setEnabled(true);
-            b.cbReminder.setChecked(true);
-        } else {
-            b.tvReminderHint.setText(R.string.reminder_hint_none);
-            b.cbReminder.setChecked(false);
-            b.cbReminder.setEnabled(false);
+        if (!db.getMaintenanceReminders(vehicleId, selectedType).isEmpty()) {
+            showReminderOption(getString(R.string.reminder_hint_existing), true);
+            return;
         }
+
+        ServiceTypes.Type type = ServiceTypes.find(selectedType);
+        if (type != null && type.hasDefaultInterval()) {
+            showReminderOption(getString(R.string.reminder_hint_default, intervalText(type)), true);
+        } else {
+            showReminderOption(getString(R.string.reminder_hint_none), false);
+        }
+    }
+
+    private void showReminderOption(String hint, boolean available) {
+        b.tvReminderHint.setText(hint);
+        b.cbReminder.setEnabled(available);
+        b.cbReminder.setChecked(available);
     }
 
     private String intervalText(ServiceTypes.Type t) {
@@ -268,17 +267,12 @@ public class AddEditRecordActivity extends BaseActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_record_title)
-                .setMessage(R.string.delete_record_message)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (d, w) -> {
-                    if (record.receiptPhotoPath != null) removeFile(record.receiptPhotoPath);
-                    long id = record.id;
-                    AppExecutors.db(() -> db.deleteRecord(id));
-                    finish();
-                })
-                .show();
+        showDeleteDialog(R.string.delete_record_title, R.string.delete_record_message, () -> {
+            if (record.receiptPhotoPath != null) removeFile(record.receiptPhotoPath);
+            long id = record.id;
+            AppExecutors.db(() -> db.deleteRecord(id));
+            finish();
+        });
     }
 
     @Override

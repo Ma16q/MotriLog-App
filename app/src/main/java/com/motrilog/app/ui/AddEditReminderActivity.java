@@ -5,7 +5,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
@@ -219,17 +218,12 @@ public class AddEditReminderActivity extends BaseActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_reminder_title)
-                .setMessage(R.string.delete_reminder_message)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (d, w) -> {
-                    long id = reminder.id;
-                    ReminderScheduler.cancel(this, id);
-                    AppExecutors.db(() -> db.deleteReminder(id));
-                    finish();
-                })
-                .show();
+        showDeleteDialog(R.string.delete_reminder_title, R.string.delete_reminder_message, () -> {
+            long id = reminder.id;
+            ReminderScheduler.cancel(this, id);
+            AppExecutors.db(() -> db.deleteReminder(id));
+            finish();
+        });
     }
 
     @Override

@@ -83,47 +83,49 @@ public class MainActivity extends BaseActivity {
 
     /** Runs on the background thread. */
     private DashboardData buildDashboard(Context c) {
-        DashboardData d = new DashboardData();
+        DashboardData dashboard = new DashboardData();
         LocalDate today = DateUtils.today();
-        d.monthTotal = db.getTotalCost(DatabaseHelper.ALL_VEHICLES,
+        dashboard.monthTotal = db.getTotalCost(DatabaseHelper.ALL_VEHICLES,
                 today.withDayOfMonth(1), today.withDayOfMonth(today.lengthOfMonth()));
-        d.yearTotal = db.getTotalCost(DatabaseHelper.ALL_VEHICLES,
+        dashboard.yearTotal = db.getTotalCost(DatabaseHelper.ALL_VEHICLES,
                 today.withDayOfYear(1), today.withDayOfYear(today.lengthOfYear()));
 
-        for (Vehicle v : db.getAllVehicles()) {
-            DrivingStats stats = db.getDrivingStats(v.id);
-            VehicleAdapter.Row row = new VehicleAdapter.Row(v, stats);
+        for (Vehicle vehicle : db.getAllVehicles()) {
+            DrivingStats stats = db.getDrivingStats(vehicle.id);
+            VehicleAdapter.Row row = new VehicleAdapter.Row(vehicle, stats);
 
             // The reminder due first is shown on the card.
             Reminder next = null;
             LocalDate nextDue = null;
-            for (Reminder r : db.getRemindersForVehicle(v.id)) {
-                if (!r.active) continue;
-                LocalDate due = ReminderLogic.dueDate(r, stats);
+            for (Reminder reminder : db.getRemindersForVehicle(vehicle.id)) {
+                if (!reminder.active) continue;
+                int status = ReminderLogic.status(reminder, stats);
+                if (status == ReminderLogic.STATUS_OVERDUE || status == ReminderLogic.STATUS_SOON) {
+                    dashboard.attention++;
+                }
+
+                LocalDate due = ReminderLogic.dueDate(reminder, stats);
                 if (due != null && (nextDue == null || due.isBefore(nextDue))) {
-                    next = r;
+                    next = reminder;
                     nextDue = due;
                 }
             }
             if (next == null) {
                 row.nextText = c.getString(R.string.no_upcoming_reminders);
             } else {
-                String when = next.dueOdometer > 0 && (stats.hasRate() || next.dueOdometer <= stats.lastOdometer)
-                        && ReminderLogic.kmLeft(next, stats) > 0
-                        ? c.getString(R.string.km_left, Format.km(c, ReminderLogic.kmLeft(next, stats)))
+                long remainingKm = ReminderLogic.kmLeft(next, stats);
+                boolean showDistance = next.dueOdometer > 0 && remainingKm > 0
+                        && (stats.hasRate() || next.dueOdometer <= stats.lastOdometer);
+                String when = showDistance
+                        ? c.getString(R.string.km_left, Format.km(c, remainingKm))
                         : DateUtils.display(nextDue);
                 row.nextText = c.getString(R.string.next_reminder, ReminderLogic.label(c, next), when);
                 row.percent = ReminderLogic.percentUsed(next, stats);
                 row.status = ReminderLogic.status(next, stats);
             }
-            for (Reminder r : db.getRemindersForVehicle(v.id)) {
-                if (!r.active) continue;
-                int st = ReminderLogic.status(r, stats);
-                if (st == ReminderLogic.STATUS_OVERDUE || st == ReminderLogic.STATUS_SOON) d.attention++;
-            }
-            d.rows.add(row);
+            dashboard.rows.add(row);
         }
-        return d;
+        return dashboard;
     }
 
     private void show(DashboardData d) {
