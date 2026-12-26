@@ -41,8 +41,29 @@ public class DatabaseHelperTest extends DatabaseTest {
         assertTrue(db.getFuelEntries(1).isEmpty());
     }
 
+    @Test
+    public void updatingFromVersion3KeepsTheData() {
+        createOldDatabase(3);
+        assertEquals(1, db.getFuelEntries(1).size());
+        MaintenanceRecord old = db.getRecord(1);
+        assertEquals("oil_change", old.serviceType);
+        assertNull("The app did not keep the day it was typed", old.recordedOn);
+
+        old.notes = "5W-30";
+        db.updateRecord(old);
+        assertNull(db.getRecord(1).recordedOn);
+    }
+
     /** A database as the older versions of the app created it, with one car and one service. */
     private void createOldDatabase(int version) {
+        synchronized (db) { // the app opens the database when it starts, on a thread of its own
+            db.close();
+            context.deleteDatabase("motrilog.db");
+            writeOldDatabase(version);
+        }
+    }
+
+    private void writeOldDatabase(int version) {
         File file = context.getDatabasePath("motrilog.db");
         file.getParentFile().mkdirs();
         SQLiteDatabase old = SQLiteDatabase.openOrCreateDatabase(file, null);
@@ -58,6 +79,13 @@ public class DatabaseHelperTest extends DatabaseTest {
         if (version >= 2) old.execSQL("UPDATE vehicles SET monthly_km = 1500");
         old.execSQL("INSERT INTO maintenance_records (vehicle_id, service_type, service_date, cost) "
                 + "VALUES (1, 'oil_change', '2026-01-10', 150)");
+        if (version >= 3) {
+            old.execSQL("CREATE TABLE fuel_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, vehicle_id INTEGER NOT NULL "
+                    + "REFERENCES vehicles(id) ON DELETE CASCADE, fill_date TEXT NOT NULL, odometer INTEGER NOT NULL, "
+                    + "liters REAL NOT NULL, cost REAL NOT NULL, full_tank INTEGER NOT NULL DEFAULT 1)");
+            old.execSQL("INSERT INTO fuel_entries (vehicle_id, fill_date, odometer, liters, cost) "
+                    + "VALUES (1, '2026-01-20', 50400, 40, 93)");
+        }
         old.setVersion(version);
         old.close();
     }
@@ -66,12 +94,7 @@ public class DatabaseHelperTest extends DatabaseTest {
     public void costsCoverServicesAndFuel() {
         long car = addVehicle(50_000);
         long otherCar = addVehicle(20_000);
-        MaintenanceRecord oil = new MaintenanceRecord();
-        oil.vehicleId = car;
-        oil.serviceType = "oil_change";
-        oil.serviceDate = "2026-01-10";
-        oil.cost = 150;
-        db.insertRecord(oil);
+        addService(car, "oil_change", "2026-01-10", 0, 150);
         addFuel(car, "2026-01-20", 50_400, 40, 93);
         addFuel(car, "2025-12-31", 50_100, 10, 23);
         addFuel(otherCar, "2026-03-01", 20_300, 30, 70);
@@ -116,6 +139,38 @@ public class DatabaseHelperTest extends DatabaseTest {
         FuelEntry f = addFuel(car, "2026-01-20", 50_400, 40, 93);
         db.deleteFuelEntry(f.id);
         assertEquals(50_400, db.getVehicle(car).currentOdometer);
+    }
+
+    @Test
+    public void correctingAServiceCorrectsTheOdometer() {
+        long car = addVehicle(50_000);
+        MaintenanceRecord typo = addService(car, "oil_change", "2026-01-20", 504_000, 150);
+        assertEquals(504_000, db.getVehicle(car).currentOdometer);
+
+        typo.odometer = 50_400;
+        db.updateRecord(typo);
+        assertEquals(50_400, db.getVehicle(car).currentOdometer);
+
+        db.deleteRecord(typo.id);
+        assertNull(db.getRecord(typo.id));
+        assertEquals(50_000, db.getVehicle(car).currentOdometer);
+    }
+
+    @Test
+    public void aServiceKeepsTheDayItWasTyped() {
+        long car = addVehicle(50_000);
+        MaintenanceRecord oil = addService(car, "oil_change", "2026-01-20", 50_400, 150);
+        String today = LocalDate.now().toString();
+        assertEquals(today, db.getRecord(oil.id).recordedOn);
+
+        setTypedOn(oil, "2026-01-21");
+        oil.notes = "5W-30";
+        db.updateRecord(oil);
+        assertEquals("A note does not change what was typed on that day", "2026-01-21", db.getRecord(oil.id).recordedOn);
+
+        oil.serviceDate = "2026-01-15";
+        db.updateRecord(oil);
+        assertEquals("Another date is a new claim", today, db.getRecord(oil.id).recordedOn);
     }
 
     @Test

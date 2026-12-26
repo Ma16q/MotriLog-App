@@ -32,6 +32,7 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true // the tests open the real screens
+            all { it.jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED") } // needed to open real photos
         }
     }
 }

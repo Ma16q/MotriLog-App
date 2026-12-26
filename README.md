@@ -17,7 +17,7 @@ locks files in the build folder and breaks the build. The APK is at:
 | Package | Contents |
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `FuelEntry`, `Reminder`, `OdometerReading` |
-| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 3): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre); `Backup` (save and restore one file) |
+| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 4): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre); `Backup` (save and restore one file) |
 | `ui` | 12 Activities + 4 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
 | `util` | `AppExecutors` (background database thread), `CarCatalog` (makes and models), `OdometerInput` (km / thousand km field), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |

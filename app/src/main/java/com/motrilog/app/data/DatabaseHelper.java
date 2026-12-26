@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import com.motrilog.app.model.FuelEntry;
 import com.motrilog.app.model.MaintenanceRecord;
+import com.motrilog.app.model.OdometerReading;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.util.DateUtils;
@@ -24,7 +25,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "motrilog.db";
-    static final int DB_VERSION = 3;
+    static final int DB_VERSION = 4;
 
     public static final String T_VEHICLES = "vehicles";
     public static final String T_RECORDS = "maintenance_records";
@@ -79,7 +80,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "workshop_name TEXT, "
                 + "workshop_phone TEXT, "
                 + "notes TEXT, "
-                + "receipt_photo_path TEXT)");
+                + "receipt_photo_path TEXT, "
+                + "recorded_on TEXT)");
 
         createFuelTable(db);
 
@@ -114,6 +116,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 3) {
             createFuelTable(db);
+        }
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE " + T_RECORDS + " ADD COLUMN recorded_on TEXT");
         }
     }
 
@@ -197,18 +202,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // ------------------------------------------------------------------ maintenance records
 
     public long insertRecord(MaintenanceRecord r) {
+        r.recordedOn = DateUtils.today().toString();
         r.id = getWritableDatabase().insert(T_RECORDS, null, recordValues(r));
         if (r.odometer > 0) addOdometerReading(r.vehicleId, r.odometer, r.serviceDate);
         return r.id;
     }
 
     public void updateRecord(MaintenanceRecord r) {
+        MaintenanceRecord old = getRecord(r.id);
+        if (old == null) return;
+        boolean sameService = old.serviceType.equals(r.serviceType) && old.serviceDate.equals(r.serviceDate)
+                && old.odometer == r.odometer;
+        r.recordedOn = sameService ? old.recordedOn : DateUtils.today().toString();
         getWritableDatabase().update(T_RECORDS, recordValues(r), "id = ?", args(r.id));
+        if (sameService) return;
+        if (old.odometer > 0) removeOdometerReading(old.vehicleId, old.odometer, old.serviceDate);
         if (r.odometer > 0) addOdometerReading(r.vehicleId, r.odometer, r.serviceDate);
     }
 
     public void deleteRecord(long id) {
+        MaintenanceRecord old = getRecord(id);
         getWritableDatabase().delete(T_RECORDS, "id = ?", args(id));
+        if (old != null && old.odometer > 0) removeOdometerReading(old.vehicleId, old.odometer, old.serviceDate);
     }
 
     public MaintenanceRecord getRecord(long id) {
@@ -237,6 +252,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put("workshop_phone", r.workshopPhone);
         cv.put("notes", r.notes);
         cv.put("receipt_photo_path", r.receiptPhotoPath);
+        cv.put("recorded_on", r.recordedOn);
         return cv;
     }
 
@@ -252,6 +268,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         r.workshopPhone = c.getString(c.getColumnIndexOrThrow("workshop_phone"));
         r.notes = c.getString(c.getColumnIndexOrThrow("notes"));
         r.receiptPhotoPath = c.getString(c.getColumnIndexOrThrow("receipt_photo_path"));
+        r.recordedOn = c.getString(c.getColumnIndexOrThrow("recorded_on"));
         return r;
     }
 
@@ -414,13 +431,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new Object[]{reading, vehicleId, reading});
     }
 
+    /** Every reading of one vehicle, oldest first. */
+    public List<OdometerReading> getOdometerReadings(long vehicleId) {
+        List<OdometerReading> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query(T_ODOMETER, null, "vehicle_id = ?", args(vehicleId),
+                null, null, "reading_date, reading")) {
+            while (c.moveToNext()) {
+                OdometerReading r = new OdometerReading();
+                r.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                r.vehicleId = vehicleId;
+                r.reading = c.getLong(c.getColumnIndexOrThrow("reading"));
+                r.readingDate = c.getString(c.getColumnIndexOrThrow("reading_date"));
+                list.add(r);
+            }
+        }
+        return list;
+    }
+
     /**
-     * Takes back the reading of a fill-up that was changed or deleted, so a mistyped odometer
-     * does not stay on the vehicle and in its km per day.
+     * Takes back the reading of a service or a fill-up that was changed or deleted, so a mistyped
+     * odometer does not stay on the vehicle, in its km per day and in the report for its buyer.
      */
     private void removeOdometerReading(long vehicleId, long reading, String date) {
         SQLiteDatabase db = getWritableDatabase();
-        // Only one row: a service on the same day may have the same reading.
+        // Only one row: a service and a fill-up on the same day may have the same reading.
         db.execSQL("DELETE FROM " + T_ODOMETER + " WHERE id = (SELECT id FROM " + T_ODOMETER
                         + " WHERE vehicle_id = ? AND reading = ? AND reading_date = ? LIMIT 1)",
                 new Object[]{vehicleId, reading, date});

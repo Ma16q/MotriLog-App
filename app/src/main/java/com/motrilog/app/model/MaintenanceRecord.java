@@ -14,4 +14,6 @@ public class MaintenanceRecord {
     public String workshopPhone;
     public String notes;
     public String receiptPhotoPath;
+    /** yyyy-MM-dd: the day its type, date and odometer were typed. Null for a service from before the app kept it. */
+    public String recordedOn;
 }
