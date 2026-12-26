@@ -20,6 +20,7 @@
     <!-- Common -->
     <string name="save">حفظ</string>
     <string name="cancel">إلغاء</string>
+    <string name="ok">حسنًا</string>
     <string name="delete">حذف</string>
     <string name="clear">مسح</string>
     <string name="amount_sar">%1$s ر.س</string>
@@ -195,6 +196,15 @@
     <string name="odometer_reminder">تذكير العداد الشهري</string>
     <string name="odometer_reminder_explanation">كل شهر يطلب منك التطبيق تحديث العداد، ليقدّر مواعيد الصيانات المعتمدة على المسافة.</string>
     <string name="hint_day_of_month">يوم الشهر (1–28)</string>
+    <string name="backup">النسخ الاحتياطي</string>
+    <string name="backup_explanation">احفظ كل بياناتك مع صور الفواتير في ملف واحد. يفيدك إذا غيّرت جوالك، لأن التطبيق يحفظ بياناتك في هذا الجوال فقط.</string>
+    <string name="backup_export">حفظ نسخة</string>
+    <string name="backup_import">استعادة</string>
+    <string name="backup_restore_title">تستبدل بيانات هذا الجوال؟</string>
+    <string name="backup_restore_message">نسخة %1$s\n\nالسيارات: %2$d\nالصيانات: %3$d\nالتعبئات: %4$d\nالتذكيرات: %5$d\n\nسيتم استبدال كل الموجود الآن في التطبيق.</string>
+    <string name="backup_restore_confirm">استبدال</string>
+    <string name="backup_saved">تم حفظ النسخة</string>
+    <string name="backup_restored">تمت استعادة النسخة</string>
 
     <!-- Notifications -->
     <string name="channel_name">تذكيرات الصيانة</string>
@@ -248,4 +258,8 @@
     <string name="error_liters">أدخل عدد اللترات</string>
     <string name="error_fuel_odometer_low">يجب أن يكون أكبر من %1$s، قراءة تعبئة %2$s</string>
     <string name="error_fuel_odometer_high">يجب أن يكون أقل من %1$s، قراءة تعبئة %2$s</string>
+    <string name="error_backup_save">ما قدرنا نحفظ النسخة. جرّب مكانًا ثانيًا.</string>
+    <string name="error_backup_file">هذا الملف ليس نسخة من موتري لوق، أو أنه تالف. بياناتك لم تتغير.</string>
+    <string name="error_backup_newer">هذه النسخة من إصدار أحدث من موتري لوق. حدّث التطبيق أولًا.</string>
+    <string name="error_backup_restore">ما قدرنا نستعيد النسخة. بياناتك لم تتغير.</string>
 </resources>

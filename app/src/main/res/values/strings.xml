@@ -20,6 +20,7 @@
     <!-- Common -->
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
     <string name="delete">Delete</string>
     <string name="clear">Clear</string>
     <string name="amount_sar">%1$s SAR</string>
@@ -191,6 +192,15 @@
     <string name="odometer_reminder">Monthly odometer reminder</string>
     <string name="odometer_reminder_explanation">Each month the app asks you to update the odometer, so it can estimate when mileage-based services are due.</string>
     <string name="hint_day_of_month">Day of the month (1–28)</string>
+    <string name="backup">Backup</string>
+    <string name="backup_explanation">Save everything, with the receipt photos, to one file. Use it to move to a new phone, because the app keeps your data on this phone only.</string>
+    <string name="backup_export">Back up</string>
+    <string name="backup_import">Restore</string>
+    <string name="backup_restore_title">Replace the data on this phone?</string>
+    <string name="backup_restore_message">Backup of %1$s\n\nVehicles: %2$d\nServices: %3$d\nFill-ups: %4$d\nReminders: %5$d\n\nEverything now in the app will be replaced.</string>
+    <string name="backup_restore_confirm">Replace</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_restored">Backup restored</string>
 
     <!-- Notifications -->
     <string name="channel_name">Maintenance reminders</string>
@@ -245,4 +255,8 @@
     <string name="error_liters">Enter the litres</string>
     <string name="error_fuel_odometer_low">Must be higher than %1$s, your fill-up on %2$s</string>
     <string name="error_fuel_odometer_high">Must be lower than %1$s, your fill-up on %2$s</string>
+    <string name="error_backup_save">The backup could not be saved. Try another place.</string>
+    <string name="error_backup_file">This is not a MotriLog backup, or it is damaged. Your data was not changed.</string>
+    <string name="error_backup_newer">This backup is from a newer version of MotriLog. Update the app first.</string>
+    <string name="error_backup_restore">The backup could not be restored. Your data was not changed.</string>
 </resources>

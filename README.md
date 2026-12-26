@@ -17,7 +17,7 @@ locks files in the build folder and breaks the build. The APK is at:
 | Package | Contents |
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `FuelEntry`, `Reminder`, `OdometerReading` |
-| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 3): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre) |
+| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 3): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre); `Backup` (save and restore one file) |
 | `ui` | 12 Activities + 4 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
 | `util` | `AppExecutors` (background database thread), `CarCatalog` (makes and models), `OdometerInput` (km / thousand km field), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
@@ -36,7 +36,7 @@ locks files in the build folder and breaks the build. The APK is at:
 | `RemindersActivity` | Reminders list, on/off switch, "Done" moves to next due date |
 | `AddEditReminderActivity` | Date and/or mileage reminder with repeat interval |
 | `ReportsActivity` | Monthly costs (services and fuel) and fuel consumption per vehicle and year, share report |
-| `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day, show tutorial |
+| `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day, backup file, show tutorial |
 | `OnboardingActivity` | First-launch tutorial (4 pages), asks for the notification permission |
 
 ## Implicit Intents
@@ -46,6 +46,8 @@ locks files in the build folder and breaks the build. The APK is at:
 - Map: `Intent.ACTION_VIEW` with `geo:0,0?q=...`
 - Share: `Intent.ACTION_SEND` (`text/plain`) with a chooser
 - View receipt: `Intent.ACTION_VIEW` on the photo
+- Backup file: `Intent.ACTION_CREATE_DOCUMENT` and `Intent.ACTION_OPEN_DOCUMENT` (via
+  `ActivityResultContracts.CreateDocument` and `OpenDocument`), so no storage permission is needed
 
 ## How reminders work
 
@@ -68,6 +70,14 @@ locks files in the build folder and breaks the build. The APK is at:
 - A partial fill-up shows no km per litre of its own; its litres count in the tank that the next full fill-up ends.
 - The average is all km divided by all litres, so a long tank counts more than a short one. It appears after two full tanks.
 - A fill-up's odometer also updates the vehicle, so reminders by mileage get more exact.
+
+## Backup file
+
+- Settings > Backup saves `MotriLog-<date>.zip` where the user chooses: `backup.json` (all tables and the
+  monthly reminder day) and the receipt photos.
+- Restoring reads and checks the whole file, shows what it contains, and replaces the current data only after
+  the user confirms. The rows are written in one transaction: if anything fails, the current data stays.
+- A backup from an older version of the app can be restored; one from a newer version is refused with a message.
 
 ## Threads and progress bars
 
@@ -95,7 +105,8 @@ command-line build elsewhere: `MOTRILOG_BUILD_DIR=C:/Users/<you>/AppData/Local/M
 
 They run on the computer with [Robolectric](https://robolectric.org), without a phone, and the first run
 downloads about 500 MB. They cover the fuel calculations, updating the database from versions 1 and 2,
-and opening every screen in English and Arabic on Android 8 and Android 15.
+saving and restoring a backup (also from damaged files), and opening every screen in English and Arabic on
+Android 8 and Android 15.
 
 ## Quick test of a notification
 

@@ -7,11 +7,15 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.motrilog.app.DatabaseTest;
@@ -26,10 +30,15 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowContentResolver;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -162,6 +171,42 @@ public class ScreensTest extends DatabaseTest {
         Intent chooser = Shadows.shadowOf(report).getNextStartedActivity();
         String shared = ((Intent) chooser.getParcelableExtra(Intent.EXTRA_INTENT)).getStringExtra(Intent.EXTRA_TEXT);
         assertTrue(shared, shared.contains("Total: 336.00 SAR") && shared.contains("Average for the year: 12.5 km/L"));
+    }
+
+    @Test
+    public void aBackupIsRestoredOnlyAfterTheUserConfirms() throws Exception {
+        Uri file = Uri.parse("content://files/backup.zip");
+        ByteArrayOutputStream contents = new ByteArrayOutputStream();
+        ShadowContentResolver resolver = Shadows.shadowOf(context.getContentResolver());
+        resolver.registerOutputStreamSupplier(file, () -> contents);
+        resolver.registerInputStreamSupplier(file, () -> new ByteArrayInputStream(contents.toByteArray()));
+
+        Activity settings = open(SettingsActivity.class, new Intent());
+        pickFile(settings, R.id.btnExport, Intent.ACTION_CREATE_DOCUMENT, file);
+        db.deleteVehicle(car);
+
+        pickFile(settings, R.id.btnImport, Intent.ACTION_OPEN_DOCUMENT, file);
+        AlertDialog question = (AlertDialog) ShadowDialog.getLatestDialog();
+        String message = ((TextView) question.findViewById(android.R.id.message)).getText().toString();
+        assertTrue(message, message.contains("Vehicles: 1\nServices: 1\nFill-ups: 0\nReminders: 0"));
+        question.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+        waitForBackgroundWork();
+        assertTrue(db.getAllVehicles().isEmpty());
+
+        pickFile(settings, R.id.btnImport, Intent.ACTION_OPEN_DOCUMENT, file);
+        question = (AlertDialog) ShadowDialog.getLatestDialog();
+        question.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        waitForBackgroundWork();
+        assertEquals("Camry", db.getVehicle(car).model);
+    }
+
+    /** Presses a backup button and answers the system file picker that it opens. */
+    private static void pickFile(Activity settings, int button, String action, Uri file) throws Exception {
+        settings.findViewById(button).performClick();
+        Intent picker = Shadows.shadowOf(settings).getNextStartedActivity();
+        assertEquals(action, picker.getAction());
+        Shadows.shadowOf(settings).receiveResult(picker, Activity.RESULT_OK, new Intent().setData(file));
+        waitForBackgroundWork();
     }
 
     // ------------------------------------------------------------------ helpers
