@@ -11,7 +11,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
+import android.widget.AutoCompleteTextView;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -32,6 +34,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowContentResolver;
 import org.robolectric.shadows.ShadowDialog;
@@ -81,7 +84,7 @@ public class ScreensTest extends DatabaseTest {
         for (Class<? extends Activity> screen : new Class[]{MainActivity.class, OnboardingActivity.class,
                 VehicleDetailsActivity.class, AddEditVehicleActivity.class, AddEditRecordActivity.class,
                 FuelLogActivity.class, AddEditFuelActivity.class, RemindersActivity.class,
-                AddEditReminderActivity.class, ReportsActivity.class, SettingsActivity.class}) {
+                AddEditReminderActivity.class, ReportsActivity.class, SaleReportActivity.class, SettingsActivity.class}) {
             open(screen, new Intent());
             Activity a = open(screen, new Intent().putExtra(BaseActivity.EXTRA_VEHICLE_ID, car)
                     .putExtra(BaseActivity.EXTRA_RECORD_ID, record).putExtra(BaseActivity.EXTRA_FUEL_ID, fuel));
@@ -198,6 +201,50 @@ public class ScreensTest extends DatabaseTest {
         question.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         waitForBackgroundWork();
         assertEquals("Camry", db.getVehicle(car).model);
+    }
+
+    @Test
+    public void theBuyerReportKeepsTheSellersChoiceWhenTheScreenTurns() throws Exception {
+        ActivityController<SaleReportActivity> screen = Robolectric.buildActivity(SaleReportActivity.class, forCar()).setup();
+        waitForBackgroundWork();
+        CompoundButton costs = screen.get().findViewById(R.id.swCosts);
+        assertFalse("Costs are hidden from the buyer at first", costs.isChecked());
+        costs.setChecked(true);
+        screen.recreate();
+        waitForBackgroundWork();
+        assertTrue(((CompoundButton) screen.get().findViewById(R.id.swCosts)).isChecked());
+        assertTrue(((CompoundButton) screen.get().findViewById(R.id.swReceipts)).isChecked());
+    }
+
+    @Test
+    public void theReportKeepsTheChosenCarWhenTheScreenTurns() throws Exception {
+        ActivityController<ReportsActivity> screen = Robolectric.buildActivity(ReportsActivity.class, new Intent()).setup();
+        waitForBackgroundWork();
+        AutoCompleteTextView vehicle = screen.get().findViewById(R.id.dropVehicle);
+        vehicle.setText("Toyota Camry 2021", false);
+        vehicle.getOnItemClickListener().onItemClick(null, null, 1, 1);
+        screen.recreate();
+        waitForBackgroundWork();
+        assertEquals("Toyota Camry 2021", text(screen.get(), R.id.dropVehicle));
+        screen.get().findViewById(R.id.btnShare).performClick();
+        Intent chooser = Shadows.shadowOf(screen.get()).getNextStartedActivity();
+        String shared = ((Intent) chooser.getParcelableExtra(Intent.EXTRA_INTENT)).getStringExtra(Intent.EXTRA_TEXT);
+        assertTrue(shared, shared.contains("Vehicle: Toyota Camry 2021"));
+    }
+
+    @Test
+    public void theReminderFormKeepsWhatWasChosenWhenTheScreenTurns() throws Exception {
+        ActivityController<AddEditReminderActivity> screen =
+                Robolectric.buildActivity(AddEditReminderActivity.class, forCar()).setup();
+        waitForBackgroundWork();
+        AutoCompleteTextView kind = screen.get().findViewById(R.id.dropKind);
+        kind.getOnItemClickListener().onItemClick(null, null, 0, 0); // periodic inspection
+        screen.recreate();
+        waitForBackgroundWork();
+        screen.get().findViewById(R.id.btnSave).performClick();
+        assertNull("The kind is still chosen", layout(screen.get(), R.id.tilKind).getError());
+        assertNotNull("Only the date is missing", layout(screen.get(), R.id.tilDueDate).getError());
+        assertFalse(screen.get().isFinishing());
     }
 
     /** Presses a backup button and answers the system file picker that it opens. */

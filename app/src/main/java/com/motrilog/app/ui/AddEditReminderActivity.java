@@ -5,6 +5,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+
 import com.google.android.material.textfield.TextInputLayout;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
@@ -33,6 +35,10 @@ public class AddEditReminderActivity extends BaseActivity {
     private static final int[] DOCUMENT_LABELS = {
             R.string.rt_inspection, R.string.rt_registration, R.string.rt_insurance};
     private static final int DOCUMENT_REPEAT_DAYS = 365;
+
+    private static final String STATE_VEHICLE = "vehicle";
+    private static final String STATE_KIND = "kind";
+    private static final String STATE_DUE_DATE = "due_date";
 
     private ActivityAddEditReminderBinding b;
     private DatabaseHelper db;
@@ -109,8 +115,23 @@ public class AddEditReminderActivity extends BaseActivity {
             selectedVehicle = vehicles.get(index);
             b.dropVehicle.setText(names[index], false);
         }
+        // After the screen turns: what was chosen. The fields put back what was typed in them by themselves.
+        if (savedInstanceState != null) {
+            long chosenVehicle = savedInstanceState.getLong(STATE_VEHICLE, -1);
+            for (Vehicle v : vehicles) if (v.id == chosenVehicle) selectedVehicle = v;
+            selectedKind = savedInstanceState.getInt(STATE_KIND, selectedKind);
+            dueDate = DateUtils.parse(savedInstanceState.getString(STATE_DUE_DATE));
+        }
         updateOdometerInfo();
         b.btnSave.setOnClickListener(v -> save());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putLong(STATE_VEHICLE, selectedVehicle != null ? selectedVehicle.id : -1);
+        out.putInt(STATE_KIND, selectedKind);
+        out.putString(STATE_DUE_DATE, dueDate != null ? dueDate.toString() : null);
     }
 
     private void fillFrom(Reminder r) {

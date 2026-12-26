@@ -7,6 +7,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
 import com.motrilog.app.data.FuelStats;
@@ -26,6 +28,9 @@ import java.util.function.DoubleFunction;
 
 /** Costs and fuel consumption per month for a chosen vehicle and year, with sharing. */
 public class ReportsActivity extends BaseActivity {
+
+    private static final String STATE_VEHICLE = "vehicle";
+    private static final String STATE_YEAR = "year";
 
     private ActivityReportsBinding b;
     private DatabaseHelper db;
@@ -68,8 +73,30 @@ public class ReportsActivity extends BaseActivity {
             refresh();
         });
 
+        // After the screen turns: the vehicle and year that were chosen.
+        if (savedInstanceState != null) {
+            long chosenVehicle = savedInstanceState.getLong(STATE_VEHICLE, DatabaseHelper.ALL_VEHICLES);
+            for (int i = 0; i < vehicles.size(); i++) {
+                if (vehicles.get(i).id == chosenVehicle) {
+                    vehicleId = chosenVehicle;
+                    vehicleLabel = vehicleItems[i + 1];
+                }
+            }
+            int chosenYear = savedInstanceState.getInt(STATE_YEAR, year);
+            if (years.contains(chosenYear)) year = chosenYear;
+            b.dropVehicle.setText(vehicleLabel, false);
+            b.dropYear.setText(String.valueOf(year), false);
+        }
+
         b.btnShare.setOnClickListener(v -> share());
         refresh();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putLong(STATE_VEHICLE, vehicleId);
+        out.putInt(STATE_YEAR, year);
     }
 
     /** Report numbers, calculated on the background thread. */
