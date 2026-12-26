@@ -50,6 +50,8 @@
         <activity android:name=".ui.AddEditVehicleActivity" />
         <activity android:name=".ui.VehicleDetailsActivity" />
         <activity android:name=".ui.AddEditRecordActivity" />
+        <activity android:name=".ui.FuelLogActivity" />
+        <activity android:name=".ui.AddEditFuelActivity" />
         <activity android:name=".ui.RemindersActivity" />
         <activity android:name=".ui.AddEditReminderActivity" />
         <activity android:name=".ui.ReportsActivity" />

@@ -8,6 +8,9 @@
     <string name="title_vehicle_details">السيارة</string>
     <string name="title_add_record">إضافة صيانة</string>
     <string name="title_edit_record">تعديل الصيانة</string>
+    <string name="title_fuel_log">سجل البنزين</string>
+    <string name="title_add_fuel">إضافة تعبئة</string>
+    <string name="title_edit_fuel">تعديل التعبئة</string>
     <string name="title_reminders">التذكيرات</string>
     <string name="title_add_reminder">إضافة تذكير</string>
     <string name="title_edit_reminder">تعديل التذكير</string>
@@ -21,6 +24,8 @@
     <string name="clear">مسح</string>
     <string name="amount_sar">%1$s ر.س</string>
     <string name="amount_km">%1$s كم</string>
+    <string name="amount_liters">%1$s لتر</string>
+    <string name="amount_km_per_liter">%1$s كم/لتر</string>
     <plurals name="days">
         <item quantity="zero">%d يوم</item>
         <item quantity="one">يوم واحد</item>
@@ -56,7 +61,7 @@
     <string name="hint_odometer">عداد المسافة (كم)</string>
     <string name="edit_vehicle">تعديل السيارة</string>
     <string name="delete_vehicle_title">حذف السيارة؟</string>
-    <string name="delete_vehicle_message">سيتم أيضًا حذف كل الصيانات والتذكيرات وقراءات العداد الخاصة بها.</string>
+    <string name="delete_vehicle_message">سيتم أيضًا حذف كل الصيانات وتعبئات البنزين والتذكيرات وقراءات العداد الخاصة بها.</string>
 
     <!-- Vehicle details -->
     <string name="odometer_value">العداد: %1$s</string>
@@ -96,6 +101,24 @@
     <string name="reminder_updated">تم حفظ تذكير الصيانة القادمة</string>
     <string name="delete_record_title">حذف الصيانة؟</string>
     <string name="delete_record_message">سيتم حذف هذه الصيانة وصورة فاتورتها.</string>
+
+    <!-- Fuel log -->
+    <string name="fuel_average_measured">معدل الاستهلاك، محسوب من فل إلى فل</string>
+    <string name="fuel_average_unknown">يظهر معدلك بعد ما تعبّي فل مرتين</string>
+    <string name="last_tank">آخر تعبئة</string>
+    <string name="fuel_this_month">هذا الشهر</string>
+    <string name="fill_ups">التعبئات</string>
+    <string name="partial_fill">تعبئة جزئية</string>
+    <string name="add_fuel">إضافة تعبئة</string>
+    <string name="empty_fuel">لا توجد تعبئات بعد.\nسجّل كل تعبئة لتعرف كم تمشي باللتر.</string>
+
+    <!-- Fuel form -->
+    <string name="hint_liters">اللترات</string>
+    <string name="price_per_liter">= %1$s لكل لتر</string>
+    <string name="full_tank">عبّيت الخزان كاملًا (فل)</string>
+    <string name="full_tank_hint">نحسب الاستهلاك من فل إلى فل، والتعبئات اللي بينهم محسوبة.</string>
+    <string name="delete_fuel_title">حذف التعبئة؟</string>
+    <string name="delete_fuel_message">سيتم حذف هذه التعبئة وقراءة العداد المسجلة معها.</string>
 
     <!-- Service types -->
     <string name="st_oil_change">تغيير الزيت</string>
@@ -157,11 +180,14 @@
     <string name="hint_report_year">السنة</string>
     <string name="by_month">حسب الشهر</string>
     <string name="share_report">مشاركة التقرير</string>
-    <string name="report_header">موتري لوق – تقرير تكاليف الصيانة</string>
+    <string name="report_header">موتري لوق – تقرير مصاريف السيارة</string>
     <string name="report_vehicle">السيارة: %1$s</string>
     <string name="report_year">السنة: %1$s</string>
     <string name="report_no_costs">لا توجد تكاليف مسجلة.</string>
     <string name="report_total">الإجمالي: %1$s</string>
+    <string name="cost_split">الصيانة: %1$s • البنزين: %2$s</string>
+    <string name="fuel_consumption">استهلاك البنزين</string>
+    <string name="year_consumption">معدل السنة: %1$s</string>
 
     <!-- Settings -->
     <string name="language">اللغة</string>
@@ -183,12 +209,14 @@
     <string name="unit_km">كم</string>
     <string name="unit_thousand_km">ألف كم</string>
     <string name="unit_km_month">كم / شهر</string>
+    <string name="unit_liter">لتر</string>
     <string name="odometer_equals">= %1$s</string>
     <string name="currency">ر.س</string>
 
     <!-- Empty states -->
     <string name="add_first_vehicle">أضف سيارتك الأولى</string>
     <string name="add_first_service">أضف أول صيانة</string>
+    <string name="add_first_fuel">أضف أول تعبئة</string>
     <string name="add_first_reminder">أضف تذكير</string>
 
     <!-- Tutorial -->
@@ -199,7 +227,7 @@
     <string name="onboarding_1_title">أهلًا بك في موتري لوق</string>
     <string name="onboarding_1_body">سجل صيانة سيارتك ومصاريفها ومواعيد تجديد وثائقها في مكان واحد.</string>
     <string name="onboarding_2_title">سجّل كل صيانة</string>
-    <string name="onboarding_2_body">أضف سيارتك، ثم سجّل كل صيانة بتكلفتها وقراءة العداد وصورة الفاتورة.</string>
+    <string name="onboarding_2_body">أضف سيارتك، ثم سجّل كل صيانة بتكلفتها وقراءة العداد وصورة الفاتورة. وسجّل تعبئات البنزين لتعرف كم تمشي باللتر.</string>
     <string name="onboarding_3_title">اعرف كم باقي</string>
     <string name="onboarding_3_body">قل لنا تقريبًا كم تمشي في الشهر، ويحسب لك التطبيق كم كيلو باقي على كل صيانة.</string>
     <string name="onboarding_4_title">بنذكّرك في الوقت</string>
@@ -217,4 +245,7 @@
     <string name="error_no_camera">لا يوجد تطبيق كاميرا</string>
     <string name="error_add_vehicle_first">أضف سيارة أولًا</string>
     <string name="error_day">أدخل يومًا من 1 إلى 28</string>
+    <string name="error_liters">أدخل عدد اللترات</string>
+    <string name="error_fuel_odometer_low">يجب أن يكون أكبر من %1$s، قراءة تعبئة %2$s</string>
+    <string name="error_fuel_odometer_high">يجب أن يكون أقل من %1$s، قراءة تعبئة %2$s</string>
 </resources>

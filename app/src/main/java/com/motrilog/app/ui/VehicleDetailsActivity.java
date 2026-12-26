@@ -20,6 +20,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
 import com.motrilog.app.data.DrivingStats;
+import com.motrilog.app.data.FuelStats;
 import com.motrilog.app.databinding.ActivityVehicleDetailsBinding;
 import com.motrilog.app.databinding.ViewOdometerInputBinding;
 import com.motrilog.app.model.MaintenanceRecord;
@@ -71,6 +72,11 @@ public class VehicleDetailsActivity extends BaseActivity {
         b.btnEmptyAdd.setOnClickListener(v -> openNewRecord());
         b.btnUpdateOdometer.setOnClickListener(v -> showOdometerDialog());
         b.btnFindWorkshop.setOnClickListener(v -> findNearbyWorkshops());
+        b.btnFuelLog.setOnClickListener(v -> {
+            Intent i = new Intent(this, FuelLogActivity.class);
+            i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
+            startActivity(i);
+        });
     }
 
     @Override
@@ -84,6 +90,7 @@ public class VehicleDetailsActivity extends BaseActivity {
         Vehicle vehicle;
         DrivingStats stats;
         double total;
+        double kmPerLiter;
         List<MaintenanceRecord> records;
     }
 
@@ -94,6 +101,7 @@ public class VehicleDetailsActivity extends BaseActivity {
             if (d.vehicle == null) return d;
             d.stats = db.getDrivingStats(vehicleId);
             d.total = db.getTotalCost(vehicleId);
+            d.kmPerLiter = new FuelStats(db.getFuelEntries(vehicleId)).average();
             d.records = db.getRecordsForVehicle(vehicleId);
             return d;
         }, this::show);
@@ -120,6 +128,8 @@ public class VehicleDetailsActivity extends BaseActivity {
             b.tvRateSource.setText(R.string.average_unknown);
         }
         b.tvTotalCost.setText(Format.money(this, d.total));
+        String fuelLog = getString(R.string.title_fuel_log);
+        b.btnFuelLog.setText(d.kmPerLiter > 0 ? fuelLog + "  •  " + Format.kmPerLiter(this, d.kmPerLiter) : fuelLog);
         adapter.setItems(d.records);
         b.emptyState.setVisibility(d.records.isEmpty() ? View.VISIBLE : View.GONE);
         if (d.records.isEmpty()) b.fabAddRecord.hide(); else b.fabAddRecord.show();

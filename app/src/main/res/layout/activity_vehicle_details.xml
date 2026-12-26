@@ -154,6 +154,14 @@
                     android:text="@string/find_workshop"
                     app:icon="@drawable/ic_place" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFuelLog"
+                style="@style/Widget.MotriLog.Button.OnDark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/title_fuel_log"
+                app:icon="@drawable/ic_fuel" />
         </LinearLayout>
 
         <TextView

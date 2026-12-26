@@ -3,22 +3,28 @@ package com.motrilog.app.ui;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.motrilog.app.R;
 import com.motrilog.app.data.DatabaseHelper;
+import com.motrilog.app.data.FuelStats;
 import com.motrilog.app.databinding.ActivityReportsBinding;
 import com.motrilog.app.databinding.ItemMonthRowBinding;
 import com.motrilog.app.model.Vehicle;
 import com.motrilog.app.util.CarCatalog;
 import com.motrilog.app.util.Format;
 
+import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.DoubleFunction;
 
-/** Maintenance cost per month for a chosen vehicle and year, with sharing. */
+/** Costs and fuel consumption per month for a chosen vehicle and year, with sharing. */
 public class ReportsActivity extends BaseActivity {
 
     private ActivityReportsBinding b;
@@ -28,7 +34,7 @@ public class ReportsActivity extends BaseActivity {
     private long vehicleId = DatabaseHelper.ALL_VEHICLES;
     private String vehicleLabel;
     private int year;
-    private double[] months = new double[12];
+    private Report report = new Report();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,40 +74,69 @@ public class ReportsActivity extends BaseActivity {
 
     /** Report numbers, calculated on the background thread. */
     private static class Report {
-        double[] months;
+        double[] months = new double[12];
+        double total; // of the year
+        double fuel; // the fuel part of the total
         double allTime;
+        double[] monthlyKmPerLiter = new double[12];
+        double yearKmPerLiter;
     }
 
     private void refresh() {
         long v = vehicleId;
         int y = year;
+        // Consumption belongs to one car, so it is not calculated for several cars together.
+        long fuelVehicle = v == DatabaseHelper.ALL_VEHICLES && vehicles.size() == 1 ? vehicles.get(0).id : v;
         loadInBackground(() -> {
             Report r = new Report();
+            LocalDate from = LocalDate.of(y, 1, 1);
+            LocalDate to = LocalDate.of(y, 12, 31);
             r.months = db.getMonthlyCosts(v, y);
+            r.total = db.getTotalCost(v, from, to);
+            r.fuel = db.getFuelCost(v, from, to);
             r.allTime = db.getTotalCost(v);
+            FuelStats stats = new FuelStats(fuelVehicle == DatabaseHelper.ALL_VEHICLES
+                    ? Collections.emptyList() : db.getFuelEntries(fuelVehicle));
+            r.monthlyKmPerLiter = stats.monthlyAverages(y);
+            r.yearKmPerLiter = stats.averageOfYear(y);
             return r;
         }, this::show);
     }
 
     private void show(Report r) {
-        months = r.months;
-        double total = 0;
-        double max = 0;
-        for (double m : months) {
-            total += m;
-            max = Math.max(max, m);
-        }
-        b.tvYearTotal.setText(Format.money(this, total));
+        report = r;
+        b.tvYearTotal.setText(Format.money(this, r.total));
+        b.tvCostSplit.setText(costSplit(r));
+        b.tvCostSplit.setVisibility(r.fuel > 0 ? View.VISIBLE : View.GONE);
         b.tvAllTimeTotal.setText(getString(R.string.all_time_total, Format.money(this, r.allTime)));
+        showMonths(b.monthsContainer, r.months, true, v -> Format.money(this, v));
 
-        b.monthsContainer.removeAllViews();
-        for (int i = 0; i < 12; i++) {
-            ItemMonthRowBinding row = ItemMonthRowBinding.inflate(getLayoutInflater(), b.monthsContainer, true);
+        b.cardConsumption.setVisibility(r.yearKmPerLiter > 0 ? View.VISIBLE : View.GONE);
+        b.tvYearConsumption.setText(yearConsumption(r));
+        showMonths(b.consumptionContainer, r.monthlyKmPerLiter, false, v -> Format.kmPerLiter(this, v));
+    }
+
+    /** One row with a bar per month; months without a value are left out unless showEmpty. */
+    private void showMonths(LinearLayout container, double[] values, boolean showEmpty, DoubleFunction<String> format) {
+        double max = 0;
+        for (double value : values) max = Math.max(max, value);
+        container.removeAllViews();
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == 0 && !showEmpty) continue;
+            ItemMonthRowBinding row = ItemMonthRowBinding.inflate(getLayoutInflater(), container, true);
             row.tvMonth.setText(monthName(i));
-            row.tvAmount.setText(Format.money(this, months[i]));
+            row.tvAmount.setText(format.apply(values[i]));
             row.barMonth.setMax(1000);
-            row.barMonth.setProgress(max > 0 ? (int) Math.round(months[i] / max * 1000) : 0);
+            row.barMonth.setProgress(max > 0 ? (int) Math.round(values[i] / max * 1000) : 0);
         }
+    }
+
+    private String costSplit(Report r) {
+        return getString(R.string.cost_split, Format.money(this, r.total - r.fuel), Format.money(this, r.fuel));
+    }
+
+    private String yearConsumption(Report r) {
+        return getString(R.string.year_consumption, Format.kmPerLiter(this, r.yearKmPerLiter));
     }
 
     private static String monthName(int index) {
@@ -114,15 +149,15 @@ public class ReportsActivity extends BaseActivity {
         sb.append(getString(R.string.report_header)).append('\n');
         sb.append(getString(R.string.report_vehicle, vehicleLabel)).append('\n');
         sb.append(getString(R.string.report_year, String.valueOf(year))).append("\n\n");
-        double total = 0;
         for (int i = 0; i < 12; i++) {
-            if (months[i] > 0) {
-                sb.append(monthName(i)).append(": ").append(Format.money(this, months[i])).append('\n');
-                total += months[i];
+            if (report.months[i] > 0) {
+                sb.append(monthName(i)).append(": ").append(Format.money(this, report.months[i])).append('\n');
             }
         }
-        if (total == 0) sb.append(getString(R.string.report_no_costs)).append('\n');
-        sb.append('\n').append(getString(R.string.report_total, Format.money(this, total)));
+        if (report.total == 0) sb.append(getString(R.string.report_no_costs)).append('\n');
+        sb.append('\n').append(getString(R.string.report_total, Format.money(this, report.total)));
+        if (report.fuel > 0) sb.append('\n').append(costSplit(report));
+        if (report.yearKmPerLiter > 0) sb.append('\n').append(yearConsumption(report));
 
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");

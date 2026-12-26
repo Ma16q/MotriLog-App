@@ -8,6 +8,9 @@
     <string name="title_vehicle_details">Vehicle</string>
     <string name="title_add_record">Add service</string>
     <string name="title_edit_record">Edit service</string>
+    <string name="title_fuel_log">Fuel log</string>
+    <string name="title_add_fuel">Add fill-up</string>
+    <string name="title_edit_fuel">Edit fill-up</string>
     <string name="title_reminders">Reminders</string>
     <string name="title_add_reminder">Add reminder</string>
     <string name="title_edit_reminder">Edit reminder</string>
@@ -21,6 +24,8 @@
     <string name="clear">Clear</string>
     <string name="amount_sar">%1$s SAR</string>
     <string name="amount_km">%1$s km</string>
+    <string name="amount_liters">%1$s L</string>
+    <string name="amount_km_per_liter">%1$s km/L</string>
     <plurals name="days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -52,7 +57,7 @@
     <string name="hint_odometer">Odometer (km)</string>
     <string name="edit_vehicle">Edit vehicle</string>
     <string name="delete_vehicle_title">Delete vehicle?</string>
-    <string name="delete_vehicle_message">All its services, reminders and odometer readings will also be deleted.</string>
+    <string name="delete_vehicle_message">All its services, fill-ups, reminders and odometer readings will also be deleted.</string>
 
     <!-- Vehicle details -->
     <string name="odometer_value">Odometer: %1$s</string>
@@ -92,6 +97,24 @@
     <string name="reminder_updated">Next service reminder saved</string>
     <string name="delete_record_title">Delete service?</string>
     <string name="delete_record_message">This service and its receipt photo will be deleted.</string>
+
+    <!-- Fuel log -->
+    <string name="fuel_average_measured">Average, measured from one full tank to the next</string>
+    <string name="fuel_average_unknown">Your average appears after two full tanks</string>
+    <string name="last_tank">Last tank</string>
+    <string name="fuel_this_month">This month</string>
+    <string name="fill_ups">Fill-ups</string>
+    <string name="partial_fill">Partial fill</string>
+    <string name="add_fuel">Add fill-up</string>
+    <string name="empty_fuel">No fill-ups yet.\nLog each one to see how far you go on a litre.</string>
+
+    <!-- Fuel form -->
+    <string name="hint_liters">Litres</string>
+    <string name="price_per_liter">= %1$s per litre</string>
+    <string name="full_tank">Filled the tank completely</string>
+    <string name="full_tank_hint">Consumption is measured between two full tanks. Fill-ups in between are counted too.</string>
+    <string name="delete_fuel_title">Delete fill-up?</string>
+    <string name="delete_fuel_message">This fill-up and its odometer reading will be deleted.</string>
 
     <!-- Service types -->
     <string name="st_oil_change">Oil change</string>
@@ -153,11 +176,14 @@
     <string name="hint_report_year">Year</string>
     <string name="by_month">By month</string>
     <string name="share_report">Share report</string>
-    <string name="report_header">MotriLog – maintenance cost report</string>
+    <string name="report_header">MotriLog – vehicle cost report</string>
     <string name="report_vehicle">Vehicle: %1$s</string>
     <string name="report_year">Year: %1$s</string>
     <string name="report_no_costs">No costs recorded.</string>
     <string name="report_total">Total: %1$s</string>
+    <string name="cost_split">Services: %1$s • Fuel: %2$s</string>
+    <string name="fuel_consumption">Fuel consumption</string>
+    <string name="year_consumption">Average for the year: %1$s</string>
 
     <!-- Settings -->
     <string name="language">Language</string>
@@ -180,12 +206,14 @@
     <string name="unit_km">km</string>
     <string name="unit_thousand_km">thousand</string>
     <string name="unit_km_month">km / month</string>
+    <string name="unit_liter">L</string>
     <string name="odometer_equals">= %1$s</string>
     <string name="currency">SAR</string>
 
     <!-- Empty states -->
     <string name="add_first_vehicle">Add your first car</string>
     <string name="add_first_service">Add the first service</string>
+    <string name="add_first_fuel">Add the first fill-up</string>
     <string name="add_first_reminder">Add a reminder</string>
 
     <!-- Tutorial -->
@@ -196,7 +224,7 @@
     <string name="onboarding_1_title">Welcome to MotriLog</string>
     <string name="onboarding_1_body">Your car\'s service log, costs and renewal dates in one place.</string>
     <string name="onboarding_2_title">Log every service</string>
-    <string name="onboarding_2_body">Add your car, then record each service with its cost, odometer reading and a photo of the receipt.</string>
+    <string name="onboarding_2_body">Add your car, then record each service with its cost, odometer reading and a photo of the receipt. Log your fill-ups too, to see your km per litre.</string>
     <string name="onboarding_3_title">Know what\'s left</string>
     <string name="onboarding_3_body">Tell us roughly how far you drive each month. MotriLog works out how many km are left until each service.</string>
     <string name="onboarding_4_title">We\'ll remind you on time</string>
@@ -214,4 +242,7 @@
     <string name="error_no_camera">No camera app found</string>
     <string name="error_add_vehicle_first">Add a vehicle first</string>
     <string name="error_day">Enter a day from 1 to 28</string>
+    <string name="error_liters">Enter the litres</string>
+    <string name="error_fuel_odometer_low">Must be higher than %1$s, your fill-up on %2$s</string>
+    <string name="error_fuel_odometer_high">Must be lower than %1$s, your fill-up on %2$s</string>
 </resources>

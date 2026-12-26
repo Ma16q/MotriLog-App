@@ -16,9 +16,9 @@ locks files in the build folder and breaks the build. The APK is at:
 
 | Package | Contents |
 |---|---|
-| `model` | `Vehicle`, `MaintenanceRecord`, `Reminder`, `OdometerReading` |
-| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 2): 4 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer) |
-| `ui` | 10 Activities + 3 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
+| `model` | `Vehicle`, `MaintenanceRecord`, `FuelEntry`, `Reminder`, `OdometerReading` |
+| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 3): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre) |
+| `ui` | 12 Activities + 4 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
 | `util` | `AppExecutors` (background database thread), `CarCatalog` (makes and models), `OdometerInput` (km / thousand km field), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
 
@@ -29,11 +29,13 @@ locks files in the build folder and breaks the build. The APK is at:
 | `SplashActivity` | Launcher: animated gauge (ignition sweep → check mark) and rolling odometer, then MainActivity |
 | `MainActivity` | Dashboard: month/year cost, vehicle list, next reminder |
 | `AddEditVehicleActivity` | Add / edit / delete a vehicle |
-| `VehicleDetailsActivity` | Vehicle info, service history, update odometer, find workshops (map) |
+| `VehicleDetailsActivity` | Vehicle info, service history, update odometer, fuel log, find workshops (map) |
 | `AddEditRecordActivity` | Add / edit a service, receipt photo (camera), call workshop (dialer) |
+| `FuelLogActivity` | Fill-ups of a vehicle, km per litre, fuel cost |
+| `AddEditFuelActivity` | Add / edit / delete a fill-up |
 | `RemindersActivity` | Reminders list, on/off switch, "Done" moves to next due date |
 | `AddEditReminderActivity` | Date and/or mileage reminder with repeat interval |
-| `ReportsActivity` | Monthly costs per vehicle and year, share report |
+| `ReportsActivity` | Monthly costs (services and fuel) and fuel consumption per vehicle and year, share report |
 | `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day, show tutorial |
 | `OnboardingActivity` | First-launch tutorial (4 pages), asks for the notification permission |
 
@@ -60,6 +62,13 @@ locks files in the build folder and breaks the build. The APK is at:
 - Logging a service with "Remind me about the next service" ticked moves that service's
   reminder forward, or creates one from the default life span in `ServiceTypes`.
 
+## How fuel consumption is measured
+
+- From one full tank to the next: the km between them divided by all the litres added since the first one.
+- A partial fill-up shows no km per litre of its own; its litres count in the tank that the next full fill-up ends.
+- The average is all km divided by all litres, so a long tank counts more than a short one. It appears after two full tanks.
+- A fill-up's odometer also updates the vehicle, so reminders by mileage get more exact.
+
 ## Threads and progress bars
 
 - List loads and form saves use a single background thread through `AppExecutors`. Some form lookups, such as loading an existing vehicle or checking for a matching reminder, run on the UI thread.
@@ -79,6 +88,14 @@ is used instead. Logos are their makers' trademarks, used only to identify the m
 
 Both use `%LOCALAPPDATA%\MotriLogBuild` by default and can lock each other's files. Point the
 command-line build elsewhere: `MOTRILOG_BUILD_DIR=C:/Users/<you>/AppData/Local/MotriLogBuildCli ./gradlew assembleDebug`.
+
+## Tests
+
+`./gradlew test`, or right-click `app/src/test/java` in Android Studio > Run.
+
+They run on the computer with [Robolectric](https://robolectric.org), without a phone, and the first run
+downloads about 500 MB. They cover the fuel calculations, updating the database from versions 1 and 2,
+and opening every screen in English and Arabic on Android 8 and Android 15.
 
 ## Quick test of a notification
 

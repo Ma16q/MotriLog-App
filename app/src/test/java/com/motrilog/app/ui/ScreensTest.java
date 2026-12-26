@@ -1,0 +1,199 @@
+package com.motrilog.app.ui;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.view.View;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import com.google.android.material.textfield.TextInputLayout;
+import com.motrilog.app.DatabaseTest;
+import com.motrilog.app.R;
+import com.motrilog.app.model.FuelEntry;
+import com.motrilog.app.model.MaintenanceRecord;
+import com.motrilog.app.util.AppExecutors;
+import com.motrilog.app.util.DateUtils;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.time.LocalDate;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/** Runs on the oldest Android version that the app supports, and on a new one. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {26, 35}, qualifiers = "en-w392dp-h850dp")
+public class ScreensTest extends DatabaseTest {
+
+    private long car;
+
+    @Before
+    public void addCar() {
+        car = addVehicle(50_000);
+        MaintenanceRecord oil = new MaintenanceRecord();
+        oil.vehicleId = car;
+        oil.serviceType = "oil_change";
+        oil.serviceDate = DateUtils.today().toString();
+        oil.cost = 150;
+        db.insertRecord(oil);
+    }
+
+    @Test
+    public void everyScreenOpensInEnglish() throws Exception {
+        openEveryScreen();
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w392dp-h850dp")
+    public void everyScreenOpensInArabic() throws Exception {
+        openEveryScreen();
+        assertEquals(View.LAYOUT_DIRECTION_RTL, context.getResources().getConfiguration().getLayoutDirection());
+    }
+
+    private void openEveryScreen() throws Exception {
+        LocalDate today = DateUtils.today();
+        addFuel(car, today.minusDays(10).toString(), 50_400, 40, 93);
+        long fuel = addFuel(car, today.toString(), 50_900, 42.35, 98.68).id;
+        long record = db.getRecordsForVehicle(car).get(0).id;
+        for (Class<? extends Activity> screen : new Class[]{MainActivity.class, OnboardingActivity.class,
+                VehicleDetailsActivity.class, AddEditVehicleActivity.class, AddEditRecordActivity.class,
+                FuelLogActivity.class, AddEditFuelActivity.class, RemindersActivity.class,
+                AddEditReminderActivity.class, ReportsActivity.class, SettingsActivity.class}) {
+            open(screen, new Intent());
+            Activity a = open(screen, new Intent().putExtra(BaseActivity.EXTRA_VEHICLE_ID, car)
+                    .putExtra(BaseActivity.EXTRA_RECORD_ID, record).putExtra(BaseActivity.EXTRA_FUEL_ID, fuel));
+            assertFalse(screen.getSimpleName() + " closed itself", a.isFinishing());
+        }
+    }
+
+    @Test
+    public void fuelLogShowsTheConsumption() throws Exception {
+        Activity log = open(FuelLogActivity.class, forCar());
+        assertEquals("—", text(log, R.id.tvAverage));
+        assertEquals(View.VISIBLE, log.findViewById(R.id.emptyState).getVisibility());
+
+        addFuel(car, "2026-01-05", 50_500, 40, 90);
+        addFuel(car, "2026-01-15", 51_000, 40, 100);
+        log = open(FuelLogActivity.class, forCar());
+        assertEquals("12.5 km/L", text(log, R.id.tvAverage));
+        assertEquals("190.00 SAR", text(log, R.id.tvTotalCost));
+        assertEquals(View.GONE, log.findViewById(R.id.emptyState).getVisibility());
+        assertTrue(text(open(VehicleDetailsActivity.class, forCar()), R.id.btnFuelLog).endsWith("12.5 km/L"));
+    }
+
+    @Test
+    public void aFillUpIsSavedFromTheForm() throws Exception {
+        Activity form = open(AddEditFuelActivity.class, forCar());
+        assertEquals("50000", text(form, R.id.etOdometer));
+        type(form, R.id.etOdometer, "50450");
+        type(form, R.id.etLiters, "42.5");
+        type(form, R.id.etCost, "99");
+        assertEquals("= 2.33 SAR per litre", layout(form, R.id.tilCost).getHelperText());
+        ((CheckBox) form.findViewById(R.id.cbFullTank)).setChecked(false);
+        form.findViewById(R.id.btnSave).performClick();
+        waitForBackgroundWork();
+
+        assertTrue(form.isFinishing());
+        assertEquals(1, db.getFuelEntries(car).size());
+        FuelEntry saved = db.getFuelEntries(car).get(0);
+        assertEquals(DateUtils.today().toString(), saved.fillDate);
+        assertEquals(50_450, saved.odometer);
+        assertEquals(42.5, saved.liters, 0);
+        assertEquals(99, saved.cost, 0);
+        assertFalse(saved.fullTank);
+        assertEquals(50_450, db.getVehicle(car).currentOdometer);
+    }
+
+    @Test
+    public void theFormRefusesValuesThatCannotBeRight() throws Exception {
+        LocalDate today = DateUtils.today();
+        addFuel(car, today.minusDays(20).toString(), 50_400, 40, 93);
+        FuelEntry middle = addFuel(car, today.minusDays(10).toString(), 50_900, 40, 93);
+        addFuel(car, today.toString(), 51_400, 40, 93);
+
+        Activity form = open(AddEditFuelActivity.class, forCar().putExtra(BaseActivity.EXTRA_FUEL_ID, middle.id));
+        type(form, R.id.etLiters, "0");
+        type(form, R.id.etCost, "");
+        for (String wrong : new String[]{"50400", "51400", ""}) { // the fill-ups before and after, and nothing
+            type(form, R.id.etOdometer, wrong);
+            form.findViewById(R.id.btnSave).performClick();
+            assertNotNull(wrong, layout(form, R.id.tilOdometer).getError());
+        }
+        assertNotNull(layout(form, R.id.tilLiters).getError());
+        assertNotNull(layout(form, R.id.tilCost).getError());
+        assertFalse(form.isFinishing());
+
+        type(form, R.id.etOdometer, "50950");
+        type(form, R.id.etLiters, "41");
+        type(form, R.id.etCost, "0");
+        form.findViewById(R.id.btnSave).performClick();
+        waitForBackgroundWork();
+        assertNull(layout(form, R.id.tilOdometer).getError());
+        assertEquals(50_950, db.getFuelEntry(middle.id).odometer);
+    }
+
+    @Test
+    public void theReportSplitsServicesAndFuel() throws Exception {
+        LocalDate today = DateUtils.today();
+        addFuel(car, today.toString(), 50_400, 40, 93);
+        Activity report = open(ReportsActivity.class, new Intent());
+        assertEquals("243.00 SAR", text(report, R.id.tvYearTotal));
+        assertEquals("Services: 150.00 SAR • Fuel: 93.00 SAR", text(report, R.id.tvCostSplit));
+        assertEquals(View.GONE, report.findViewById(R.id.cardConsumption).getVisibility());
+
+        addFuel(car, today.toString(), 50_900, 40, 93);
+        report = open(ReportsActivity.class, new Intent());
+        assertEquals("Average for the year: 12.5 km/L", text(report, R.id.tvYearConsumption));
+        report.findViewById(R.id.btnShare).performClick();
+        Intent chooser = Shadows.shadowOf(report).getNextStartedActivity();
+        String shared = ((Intent) chooser.getParcelableExtra(Intent.EXTRA_INTENT)).getStringExtra(Intent.EXTRA_TEXT);
+        assertTrue(shared, shared.contains("Total: 336.00 SAR") && shared.contains("Average for the year: 12.5 km/L"));
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private Intent forCar() {
+        return new Intent().putExtra(BaseActivity.EXTRA_VEHICLE_ID, car);
+    }
+
+    private static <T extends Activity> T open(Class<T> screen, Intent intent) throws Exception {
+        T activity = Robolectric.buildActivity(screen, intent).setup().get();
+        waitForBackgroundWork();
+        return activity;
+    }
+
+    /** Lets a click start its work, waits for the database thread, then shows the results on the screen. */
+    private static void waitForBackgroundWork() throws Exception {
+        ShadowLooper.idleMainLooper();
+        CountDownLatch done = new CountDownLatch(1);
+        AppExecutors.db(done::countDown);
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        ShadowLooper.idleMainLooper();
+    }
+
+    private static String text(Activity a, int id) {
+        return ((TextView) a.findViewById(id)).getText().toString();
+    }
+
+    private static void type(Activity a, int id, String text) {
+        ((EditText) a.findViewById(id)).setText(text);
+    }
+
+    private static TextInputLayout layout(Activity a, int id) {
+        return a.findViewById(id);
+    }
+}

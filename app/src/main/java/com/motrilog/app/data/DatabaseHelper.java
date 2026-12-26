@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.motrilog.app.model.FuelEntry;
 import com.motrilog.app.model.MaintenanceRecord;
 import com.motrilog.app.model.Reminder;
 import com.motrilog.app.model.Vehicle;
@@ -18,17 +19,20 @@ import java.util.List;
 
 /**
  * Creates the SQLite database (motrilog.db) and gives CRUD and report queries
- * for the four tables: vehicles, maintenance_records, reminders, odometer_readings.
+ * for the five tables: vehicles, maintenance_records, fuel_entries, reminders, odometer_readings.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "motrilog.db";
-    private static final int DB_VERSION = 2;
+    static final int DB_VERSION = 3;
 
     public static final String T_VEHICLES = "vehicles";
     public static final String T_RECORDS = "maintenance_records";
+    public static final String T_FUEL = "fuel_entries";
     public static final String T_REMINDERS = "reminders";
     public static final String T_ODOMETER = "odometer_readings";
+    /** Every table; vehicles first, because the others point to it. */
+    static final String[] TABLES = {T_VEHICLES, T_RECORDS, T_FUEL, T_REMINDERS, T_ODOMETER};
 
     /** Used when a query should cover all vehicles. */
     public static final long ALL_VEHICLES = -1;
@@ -77,6 +81,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "notes TEXT, "
                 + "receipt_photo_path TEXT)");
 
+        createFuelTable(db);
+
         db.execSQL("CREATE TABLE " + T_REMINDERS + " ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "vehicle_id INTEGER NOT NULL REFERENCES " + T_VEHICLES + "(id) ON DELETE CASCADE, "
@@ -106,6 +112,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE " + T_VEHICLES + " ADD COLUMN monthly_km INTEGER DEFAULT 0");
         }
+        if (oldVersion < 3) {
+            createFuelTable(db);
+        }
+    }
+
+    private void createFuelTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + T_FUEL + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "vehicle_id INTEGER NOT NULL REFERENCES " + T_VEHICLES + "(id) ON DELETE CASCADE, "
+                + "fill_date TEXT NOT NULL, "
+                + "odometer INTEGER NOT NULL, "
+                + "liters REAL NOT NULL, "
+                + "cost REAL NOT NULL, "
+                + "full_tank INTEGER NOT NULL DEFAULT 1)");
+        db.execSQL("CREATE INDEX idx_fuel_vehicle ON " + T_FUEL + "(vehicle_id)");
     }
 
     // ------------------------------------------------------------------ vehicles
@@ -128,7 +149,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public void deleteVehicle(long id) {
-        // Records, reminders and odometer readings are removed by ON DELETE CASCADE.
+        // Records, fill-ups, reminders and odometer readings are removed by ON DELETE CASCADE.
         getWritableDatabase().delete(T_VEHICLES, "id = ?", args(id));
     }
 
@@ -234,6 +255,66 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return r;
     }
 
+    // ------------------------------------------------------------------ fuel
+
+    public long insertFuelEntry(FuelEntry f) {
+        f.id = getWritableDatabase().insert(T_FUEL, null, fuelValues(f));
+        addOdometerReading(f.vehicleId, f.odometer, f.fillDate);
+        return f.id;
+    }
+
+    public void updateFuelEntry(FuelEntry f) {
+        FuelEntry old = getFuelEntry(f.id);
+        getWritableDatabase().update(T_FUEL, fuelValues(f), "id = ?", args(f.id));
+        if (old != null) removeOdometerReading(old.vehicleId, old.odometer, old.fillDate);
+        addOdometerReading(f.vehicleId, f.odometer, f.fillDate);
+    }
+
+    public void deleteFuelEntry(long id) {
+        FuelEntry old = getFuelEntry(id);
+        getWritableDatabase().delete(T_FUEL, "id = ?", args(id));
+        if (old != null) removeOdometerReading(old.vehicleId, old.odometer, old.fillDate);
+    }
+
+    public FuelEntry getFuelEntry(long id) {
+        try (Cursor c = getReadableDatabase().query(T_FUEL, null, "id = ?", args(id), null, null, null)) {
+            return c.moveToFirst() ? readFuelEntry(c) : null;
+        }
+    }
+
+    /** Fill-ups of one vehicle, newest first. */
+    public List<FuelEntry> getFuelEntries(long vehicleId) {
+        List<FuelEntry> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query(T_FUEL, null, "vehicle_id = ?", args(vehicleId),
+                null, null, "fill_date DESC, odometer DESC, id DESC")) {
+            while (c.moveToNext()) list.add(readFuelEntry(c));
+        }
+        return list;
+    }
+
+    private ContentValues fuelValues(FuelEntry f) {
+        ContentValues cv = new ContentValues();
+        cv.put("vehicle_id", f.vehicleId);
+        cv.put("fill_date", f.fillDate);
+        cv.put("odometer", f.odometer);
+        cv.put("liters", f.liters);
+        cv.put("cost", f.cost);
+        cv.put("full_tank", f.fullTank ? 1 : 0);
+        return cv;
+    }
+
+    private FuelEntry readFuelEntry(Cursor c) {
+        FuelEntry f = new FuelEntry();
+        f.id = c.getLong(c.getColumnIndexOrThrow("id"));
+        f.vehicleId = c.getLong(c.getColumnIndexOrThrow("vehicle_id"));
+        f.fillDate = c.getString(c.getColumnIndexOrThrow("fill_date"));
+        f.odometer = c.getLong(c.getColumnIndexOrThrow("odometer"));
+        f.liters = c.getDouble(c.getColumnIndexOrThrow("liters"));
+        f.cost = c.getDouble(c.getColumnIndexOrThrow("cost"));
+        f.fullTank = c.getInt(c.getColumnIndexOrThrow("full_tank")) == 1;
+        return f;
+    }
+
     // ------------------------------------------------------------------ reminders
 
     private static final String REMINDER_SELECT = "SELECT r.*, v.make || ' ' || v.model AS vehicle_name, v.make AS vehicle_make, v.model AS vehicle_model, "
@@ -334,6 +415,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
+     * Takes back the reading of a fill-up that was changed or deleted, so a mistyped odometer
+     * does not stay on the vehicle and in its km per day.
+     */
+    private void removeOdometerReading(long vehicleId, long reading, String date) {
+        SQLiteDatabase db = getWritableDatabase();
+        // Only one row: a service on the same day may have the same reading.
+        db.execSQL("DELETE FROM " + T_ODOMETER + " WHERE id = (SELECT id FROM " + T_ODOMETER
+                        + " WHERE vehicle_id = ? AND reading = ? AND reading_date = ? LIMIT 1)",
+                new Object[]{vehicleId, reading, date});
+        db.execSQL("UPDATE " + T_VEHICLES + " SET current_odometer = (SELECT IFNULL(MAX(reading), 0) FROM "
+                        + T_ODOMETER + " WHERE vehicle_id = ?) WHERE id = ? AND current_odometer = ?",
+                new Object[]{vehicleId, vehicleId, reading});
+    }
+
+    /**
      * Driving rate and last known odometer of a vehicle.
      * Rate = (newest reading - oldest reading) / days between them, when the readings cover
      * at least {@link DrivingStats#MIN_MEASURED_DAYS} days; otherwise the user's monthly estimate / 30.
@@ -383,9 +479,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ------------------------------------------------------------------ reports
 
-    /** Total cost between two dates (inclusive). vehicleId = ALL_VEHICLES for every car. */
+    private static final String FUEL_COSTS = "SELECT vehicle_id, fill_date AS cost_date, cost FROM " + T_FUEL;
+    /** Services and fuel together. */
+    private static final String ALL_COSTS = "SELECT vehicle_id, service_date AS cost_date, cost FROM " + T_RECORDS
+            + " UNION ALL " + FUEL_COSTS;
+
+    /** Services and fuel between two dates (inclusive). vehicleId = ALL_VEHICLES for every car. */
     public double getTotalCost(long vehicleId, LocalDate from, LocalDate to) {
-        String sql = "SELECT IFNULL(SUM(cost), 0) FROM " + T_RECORDS + " WHERE service_date BETWEEN ? AND ?";
+        return sumCosts(ALL_COSTS, vehicleId, from, to);
+    }
+
+    /** The fuel part of the total cost between two dates (inclusive). */
+    public double getFuelCost(long vehicleId, LocalDate from, LocalDate to) {
+        return sumCosts(FUEL_COSTS, vehicleId, from, to);
+    }
+
+    private double sumCosts(String costs, long vehicleId, LocalDate from, LocalDate to) {
+        String sql = "SELECT IFNULL(SUM(cost), 0) FROM (" + costs + ") WHERE cost_date BETWEEN ? AND ?";
         String[] a = {from.toString(), to.toString()};
         if (vehicleId != ALL_VEHICLES) {
             sql += " AND vehicle_id = ?";
@@ -401,11 +511,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getTotalCost(vehicleId, LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31));
     }
 
-    /** Cost of each month (index 0 = January) in one year. */
+    /** Cost of services and fuel in each month (index 0 = January) of one year. */
     public double[] getMonthlyCosts(long vehicleId, int year) {
         double[] months = new double[12];
-        String sql = "SELECT CAST(strftime('%m', service_date) AS INTEGER) AS month, SUM(cost) FROM " + T_RECORDS
-                + " WHERE strftime('%Y', service_date) = ?";
+        String sql = "SELECT CAST(strftime('%m', cost_date) AS INTEGER) AS month, SUM(cost) FROM (" + ALL_COSTS
+                + ") WHERE strftime('%Y', cost_date) = ?";
         String[] a = {String.valueOf(year)};
         if (vehicleId != ALL_VEHICLES) {
             sql += " AND vehicle_id = ?";
@@ -421,13 +531,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return months;
     }
 
-    /** Years that have at least one record, newest first (always includes the current year). */
+    /** Years that have at least one service or fill-up, newest first (always includes the current year). */
     public List<Integer> getYearsWithRecords() {
         List<Integer> years = new ArrayList<>();
         int thisYear = DateUtils.today().getYear();
         years.add(thisYear);
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT DISTINCT CAST(strftime('%Y', service_date) AS INTEGER) AS y FROM "
-                + T_RECORDS + " ORDER BY y DESC", null)) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT DISTINCT CAST(strftime('%Y', cost_date) AS INTEGER) AS y FROM ("
+                + ALL_COSTS + ") ORDER BY y DESC", null)) {
             while (c.moveToNext()) {
                 int y = c.getInt(0);
                 if (y != thisYear && y > 0) years.add(y);

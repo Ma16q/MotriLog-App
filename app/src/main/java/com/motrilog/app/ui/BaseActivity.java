@@ -25,6 +25,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     public static final String EXTRA_VEHICLE_ID = "vehicle_id";
     public static final String EXTRA_RECORD_ID = "record_id";
+    public static final String EXTRA_FUEL_ID = "fuel_id";
     public static final String EXTRA_REMINDER_ID = "reminder_id";
 
     private LinearProgressIndicator loadingBar;

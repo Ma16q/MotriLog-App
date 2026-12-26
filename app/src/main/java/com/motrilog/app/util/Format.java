@@ -6,7 +6,7 @@ import com.motrilog.app.R;
 
 import java.util.Locale;
 
-/** Number formatting helpers (money and kilometres). */
+/** Number formatting helpers (money, kilometres and litres). */
 public final class Format {
 
     private Format() {
@@ -18,6 +18,19 @@ public final class Format {
 
     public static String km(Context c, long km) {
         return c.getString(R.string.amount_km, String.format(Locale.getDefault(), "%,d", km));
+    }
+
+    /** Whole litres without decimals, otherwise two: "40 L", "42.35 L". */
+    public static String liters(Context c, double liters) {
+        String pattern = liters == Math.rint(liters) ? "%,.0f" : "%,.2f";
+        return c.getString(R.string.amount_liters, String.format(Locale.getDefault(), pattern, liters));
+    }
+
+    /** Fuel consumption, or a dash when it is not known yet (0). */
+    public static String kmPerLiter(Context c, double value) {
+        return value > 0
+                ? c.getString(R.string.amount_km_per_liter, String.format(Locale.getDefault(), "%.1f", value))
+                : "—";
     }
 
     /** Parses a number typed by the user; returns 0 for empty or invalid text. */
