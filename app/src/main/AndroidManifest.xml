@@ -55,6 +55,7 @@
         <activity android:name=".ui.RemindersActivity" />
         <activity android:name=".ui.AddEditReminderActivity" />
         <activity android:name=".ui.ReportsActivity" />
+        <activity android:name=".ui.SaleReportActivity" />
         <activity android:name=".ui.SettingsActivity" />
 
         <!-- Shows the notification when a reminder's alarm fires. -->
@@ -77,7 +78,7 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Shares receipt photos with the camera and gallery apps. -->
+        <!-- Shares receipt photos with the camera and gallery apps, and the buyer report as a PDF. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

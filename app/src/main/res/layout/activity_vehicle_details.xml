@@ -155,13 +155,31 @@
                     app:icon="@drawable/ic_place" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFuelLog"
-                style="@style/Widget.MotriLog.Button.OnDark"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/title_fuel_log"
-                app:icon="@drawable/ic_fuel" />
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFuelLog"
+                    style="@style/Widget.MotriLog.Button.OnDark"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/title_fuel_log"
+                    app:icon="@drawable/ic_fuel" />
+
+                <!-- A PDF of the car's history for someone who wants to buy it -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSaleReport"
+                    style="@style/Widget.MotriLog.Button.OnDark"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/sale_report_button"
+                    app:icon="@drawable/ic_report" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView

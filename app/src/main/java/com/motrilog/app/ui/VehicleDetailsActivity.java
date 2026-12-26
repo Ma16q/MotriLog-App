@@ -77,6 +77,11 @@ public class VehicleDetailsActivity extends BaseActivity {
             i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
             startActivity(i);
         });
+        b.btnSaleReport.setOnClickListener(v -> {
+            Intent i = new Intent(this, SaleReportActivity.class); // explicit Intent
+            i.putExtra(EXTRA_VEHICLE_ID, vehicleId);
+            startActivity(i);
+        });
     }
 
     @Override

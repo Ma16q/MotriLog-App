@@ -18,7 +18,8 @@ locks files in the build folder and breaks the build. The APK is at:
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `FuelEntry`, `Reminder`, `OdometerReading` |
 | `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 4): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre); `Backup` (save and restore one file) |
-| `ui` | 12 Activities + 4 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
+| `report` | `CarHistory` (what the buyer of a car is told, without estimates), `ReceiptPhoto` (a receipt photo upright and small enough for a page), `SaleReport` (draws the A4 pages of the buyer report on a Canvas, into a `PdfDocument`) |
+| `ui` | 13 Activities + 4 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
 | `util` | `AppExecutors` (background database thread), `CarCatalog` (makes and models), `OdometerInput` (km / thousand km field), `DateUtils`, `Format`, `ServiceTypes` (default life span per service type) |
 
@@ -29,12 +30,13 @@ locks files in the build folder and breaks the build. The APK is at:
 | `SplashActivity` | Launcher: animated gauge (ignition sweep → check mark) and rolling odometer, then MainActivity |
 | `MainActivity` | Dashboard: month/year cost, vehicle list, next reminder |
 | `AddEditVehicleActivity` | Add / edit / delete a vehicle |
-| `VehicleDetailsActivity` | Vehicle info, service history, update odometer, fuel log, find workshops (map) |
+| `VehicleDetailsActivity` | Vehicle info, service history, update odometer, fuel log, buyer report, find workshops (map) |
 | `AddEditRecordActivity` | Add / edit a service, receipt photo (camera), call workshop (dialer) |
 | `FuelLogActivity` | Fill-ups of a vehicle, km per litre, fuel cost |
 | `AddEditFuelActivity` | Add / edit / delete a fill-up |
 | `RemindersActivity` | Reminders list, on/off switch, "Done" moves to next due date |
 | `AddEditReminderActivity` | Date and/or mileage reminder with repeat interval |
+| `SaleReportActivity` | Buyer report: switches for what the buyer sees (receipts, workshops, notes, costs, plate), a preview of the real PDF pages (`PdfRenderer`), share or save the PDF |
 | `ReportsActivity` | Monthly costs (services and fuel) and fuel consumption per vehicle and year, share report |
 | `SettingsActivity` | Language (Arabic / English), monthly odometer reminder day, backup file, show tutorial |
 | `OnboardingActivity` | First-launch tutorial (4 pages), asks for the notification permission |
@@ -45,6 +47,8 @@ locks files in the build folder and breaks the build. The APK is at:
 - Dialer: `Intent.ACTION_DIAL` with `tel:`
 - Map: `Intent.ACTION_VIEW` with `geo:0,0?q=...`
 - Share: `Intent.ACTION_SEND` (`text/plain`) with a chooser
+- Share the buyer report: `Intent.ACTION_SEND` (`application/pdf`) with a `FileProvider` URI from the cache folder
+- Save the buyer report: `Intent.ACTION_CREATE_DOCUMENT` (via `ActivityResultContracts.CreateDocument`)
 - View receipt: `Intent.ACTION_VIEW` on the photo
 - Backup file: `Intent.ACTION_CREATE_DOCUMENT` and `Intent.ACTION_OPEN_DOCUMENT` (via
   `ActivityResultContracts.CreateDocument` and `OpenDocument`), so no storage permission is needed
@@ -79,10 +83,27 @@ locks files in the build folder and breaks the build. The APK is at:
   the user confirms. The rows are written in one transaction: if anything fails, the current data stays.
 - A backup from an older version of the app can be restored; one from a newer version is refused with a message.
 
+## Buyer report (PDF)
+
+- On a car's page, *Buyer report* makes a PDF of the car's history to send to someone who wants to buy it.
+- Page 1: the car, the last real odometer reading and its day (never the app's estimate), km per month and
+  km per litre when they are known, the number of services and how many were written within a week of the
+  service, a chart of the odometer, and the last service of each kind with the next one due. Then the full
+  service log, and the receipt photos with the same numbers as in the log.
+- The seller chooses what the buyer sees; costs and the plate number are hidden at first. The choices stay
+  when the screen turns.
+- An odometer reading lower than an earlier one cannot be right. The report leaves it out, and the screen
+  shows it to the seller before sharing.
+- Each page says that the owner entered this history and that it does not replace an inspection. The day a
+  service was written comes from the phone's clock, so the report never calls anything verified.
+- The pages are drawn in the app's language and direction, always in the light colours. In a test with ten
+  phone-size receipt photos the file was 3.2 MB.
+
 ## Threads and progress bars
 
 - List loads and form saves use a single background thread through `AppExecutors`. Some form lookups, such as loading an existing vehicle or checking for a matching reminder, run on the UI thread.
 - Screens using `BaseActivity.loadInBackground()` show a progress bar under the toolbar and receive results on the UI thread.
+- The buyer report is made on the database thread too, and the preview draws each page when it scrolls into view.
 - The launch animation reads the odometer to show from SQLite on the database thread while the gauge animates.
 - Reminder and vehicle cards show a progress bar of how much of the service interval is used.
 
@@ -104,8 +125,9 @@ command-line build elsewhere: `MOTRILOG_BUILD_DIR=C:/Users/<you>/AppData/Local/M
 `./gradlew test`, or right-click `app/src/test/java` in Android Studio > Run.
 
 They run on the computer with [Robolectric](https://robolectric.org), without a phone, and the first run
-downloads about 500 MB. They cover the fuel calculations, updating the database from versions 1 and 2,
-saving and restoring a backup (also from damaged files), and opening every screen in English and Arabic on
+downloads about 500 MB. They cover the fuel calculations, the reminder and driving-rate calculations, updating the database from versions 1 and 2,
+saving and restoring a backup (also from damaged files), the pages of the buyer report (drawn on bitmaps,
+because Robolectric has no `PdfDocument`), and opening every screen in English and Arabic on
 Android 8 and Android 15.
 
 ## Quick test of a notification
