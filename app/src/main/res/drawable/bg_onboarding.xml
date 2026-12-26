@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 10 and older stop with an error if the angle is not a multiple of 45. -->
     <gradient
-        android:angle="300"
+        android:angle="270"
         android:endColor="@color/navy_900"
         android:startColor="@color/navy_500" />
 </shape>
