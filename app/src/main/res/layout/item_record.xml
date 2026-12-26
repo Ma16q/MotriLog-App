@@ -23,7 +23,7 @@
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_wrench"
-                app:tint="@color/navy_500" />
+                app:tint="@color/primary" />
         </FrameLayout>
 
         <LinearLayout

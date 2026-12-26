@@ -135,12 +135,17 @@
         <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
     </style>
 
+    <!-- A number in a tile. It gets smaller when it does not fit, because half a number is a wrong number. -->
     <style name="HeroValue">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:gravity">start|center_vertical</item>
         <item name="android:textColor">@color/on_dark</item>
         <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9dp</item>
+        <item name="android:autoSizeMaxTextSize">16sp</item>
     </style>
 
     <!-- Saudi-style plate chip -->

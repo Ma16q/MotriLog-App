@@ -31,7 +31,7 @@
             android:alpha="0.25"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_mark_mono"
-            app:tint="@color/navy_500" />
+            app:tint="@color/primary" />
 
         <TextView
             android:layout_width="wrap_content"
