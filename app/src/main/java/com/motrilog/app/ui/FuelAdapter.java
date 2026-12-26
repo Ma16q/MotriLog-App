@@ -47,7 +47,8 @@ public class FuelAdapter extends RecyclerView.Adapter<FuelAdapter.Holder> {
     public void onBindViewHolder(@NonNull Holder h, int position) {
         Context c = h.itemView.getContext();
         FuelEntry f = entries.get(position);
-        h.b.tvLiters.setText(Format.liters(c, f.liters));
+        String liters = Format.liters(c, f.liters);
+        h.b.tvLiters.setText(f.fuelType != null ? liters + "  •  " + f.fuelType : liters); // "42.9 L • 95"
         h.b.tvCost.setText(Format.money(c, f.cost));
         h.b.tvDateOdometer.setText(DateUtils.display(f.fillDate) + "  •  " + Format.km(c, f.odometer));
 

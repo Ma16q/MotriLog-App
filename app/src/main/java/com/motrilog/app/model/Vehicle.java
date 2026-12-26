@@ -12,6 +12,8 @@ public class Vehicle {
     /** User's estimate of km driven per month (0 = not given). */
     public int monthlyKm;
     public String createdAt;
+    /** "91" or "95" (FuelTypes), the fuel chosen at its last fill-up. Null until the first one. */
+    public String fuelType;
 
     /** "Toyota Camry 2020" */
     public String displayName() {

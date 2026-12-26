@@ -19,6 +19,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputLayout;
 import com.motrilog.app.DatabaseTest;
 import com.motrilog.app.R;
@@ -111,6 +112,10 @@ public class ScreensTest extends DatabaseTest {
     public void aFillUpIsSavedFromTheForm() throws Exception {
         Activity form = open(AddEditFuelActivity.class, forCar());
         assertEquals("50000", text(form, R.id.etOdometer));
+        form.findViewById(R.id.btnSave).performClick();
+        assertEquals("The first fill-up of a car asks for the fuel",
+                View.VISIBLE, form.findViewById(R.id.tvFuelTypeError).getVisibility());
+        ((MaterialButtonToggleGroup) form.findViewById(R.id.groupFuelType)).check(R.id.btnFuel95);
         type(form, R.id.etOdometer, "50450");
         type(form, R.id.etLiters, "42.5");
         type(form, R.id.etCost, "99");
@@ -127,7 +132,36 @@ public class ScreensTest extends DatabaseTest {
         assertEquals(42.5, saved.liters, 0);
         assertEquals(99, saved.cost, 0);
         assertFalse(saved.fullTank);
+        assertEquals("95", saved.fuelType);
         assertEquals(50_450, db.getVehicle(car).currentOdometer);
+        assertEquals("The car's next fill-up starts with 95", "95", db.getVehicle(car).fuelType);
+    }
+
+    @Test
+    public void theLitresAreEstimatedFromTheCost() throws Exception {
+        Activity form = open(AddEditFuelActivity.class, forCar());
+        ((MaterialButtonToggleGroup) form.findViewById(R.id.groupFuelType)).check(R.id.btnFuel95);
+        type(form, R.id.etCost, "100");
+        assertEquals("100 SAR at 2.33 SAR per litre", "42.9", text(form, R.id.etLiters));
+        ((MaterialButtonToggleGroup) form.findViewById(R.id.groupFuelType)).check(R.id.btnFuel91);
+        assertEquals("At 2.18 SAR per litre", "45.9", text(form, R.id.etLiters));
+
+        type(form, R.id.etLiters, "46.2"); // the pump showed the litres
+        type(form, R.id.etCost, "101");
+        assertEquals("Typed litres are not changed", "46.2", text(form, R.id.etLiters));
+    }
+
+    @Test
+    public void theEstimateFollowsThePriceOfTheLastFillUp() throws Exception {
+        FuelEntry last = addFuel(car, DateUtils.today().minusDays(7).toString(), 50_100, 40, 96); // 2.40 a litre
+        last.fuelType = "95";
+        db.updateFuelEntry(last);
+        db.setVehicleFuelType(car, "95");
+
+        Activity form = open(AddEditFuelActivity.class, forCar());
+        assertEquals(R.id.btnFuel95, ((MaterialButtonToggleGroup) form.findViewById(R.id.groupFuelType)).getCheckedButtonId());
+        type(form, R.id.etCost, "120");
+        assertEquals("50", text(form, R.id.etLiters));
     }
 
     @Test

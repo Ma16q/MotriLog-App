@@ -54,6 +54,15 @@ public class DatabaseHelperTest extends DatabaseTest {
         assertNull(db.getRecord(1).recordedOn);
     }
 
+    @Test
+    public void updatingFromVersion4KeepsTheDataWithoutAFuel() {
+        createOldDatabase(4);
+        assertEquals(1, db.getFuelEntries(1).size());
+        assertNull("No fuel was chosen before", db.getVehicle(1).fuelType);
+        assertNull(db.getFuelEntries(1).get(0).fuelType);
+        assertEquals("Fill-ups without a fuel give no price", 0, db.getLastPricePerLiter("95"), 0);
+    }
+
     /** A database as the older versions of the app created it, with one car and one service. */
     private void createOldDatabase(int version) {
         synchronized (db) { // the app opens the database when it starts, on a thread of its own
@@ -72,7 +81,8 @@ public class DatabaseHelperTest extends DatabaseTest {
                 + (version >= 2 ? ", monthly_km INTEGER DEFAULT 0)" : ")"));
         old.execSQL("CREATE TABLE maintenance_records (id INTEGER PRIMARY KEY AUTOINCREMENT, vehicle_id INTEGER NOT NULL "
                 + "REFERENCES vehicles(id) ON DELETE CASCADE, service_type TEXT NOT NULL, service_date TEXT NOT NULL, "
-                + "odometer INTEGER, cost REAL, workshop_name TEXT, workshop_phone TEXT, notes TEXT, receipt_photo_path TEXT)");
+                + "odometer INTEGER, cost REAL, workshop_name TEXT, workshop_phone TEXT, notes TEXT, receipt_photo_path TEXT"
+                + (version >= 4 ? ", recorded_on TEXT)" : ")"));
         old.execSQL("CREATE TABLE odometer_readings (id INTEGER PRIMARY KEY AUTOINCREMENT, vehicle_id INTEGER NOT NULL "
                 + "REFERENCES vehicles(id) ON DELETE CASCADE, reading INTEGER NOT NULL, reading_date TEXT NOT NULL)");
         old.execSQL("INSERT INTO vehicles (make, model, year, current_odometer) VALUES ('Toyota', 'Camry', 2021, 50000)");

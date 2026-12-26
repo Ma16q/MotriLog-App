@@ -17,7 +17,7 @@ locks files in the build folder and breaks the build. The APK is at:
 | Package | Contents |
 |---|---|
 | `model` | `Vehicle`, `MaintenanceRecord`, `FuelEntry`, `Reminder`, `OdometerReading` |
-| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 4): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre); `Backup` (save and restore one file) |
+| `data` | `DatabaseHelper` (SQLiteOpenHelper, DB version 5): 5 tables, CRUD and report queries; `DrivingStats` (km per day, estimated odometer); `FuelStats` (km per litre); `Backup` (save and restore one file) |
 | `report` | `CarHistory` (what the buyer of a car is told, without estimates), `ReceiptPhoto` (a receipt photo upright and small enough for a page), `SaleReport` (draws the A4 pages of the buyer report on a Canvas, into a `PdfDocument`) |
 | `ui` | 13 Activities + 4 RecyclerView adapters + `widget/GaugeView`, `widget/OdometerView` (custom Canvas views) + `BaseActivity` (toolbar, loading bar, `loadInBackground()`) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver`, `ReminderCheckService` (JobService), `ReminderLogic`, `NotificationHelper` |
@@ -69,6 +69,12 @@ locks files in the build folder and breaks the build. The APK is at:
   reminder forward, or creates one from the default life span in `ServiceTypes`.
 
 ## How fuel consumption is measured
+
+- A fill-up is 91 or 95. A car's first fill-up asks for it; after that the form starts with the fuel of the
+  car's last fill-up, and it can be changed.
+- The pump shows the amount paid first, so the litres are estimated from it: the price per litre of the newest
+  fill-up of that fuel, or 2.18 SAR (91) and 2.33 SAR (95) before there is one (`FuelTypes`). Litres typed by
+  the user are kept as they are.
 
 - From one full tank to the next: the km between them divided by all the litres added since the first one.
 - A partial fill-up shows no km per litre of its own; its litres count in the tank that the next full fill-up ends.
@@ -125,7 +131,7 @@ command-line build elsewhere: `MOTRILOG_BUILD_DIR=C:/Users/<you>/AppData/Local/M
 `./gradlew test`, or right-click `app/src/test/java` in Android Studio > Run.
 
 They run on the computer with [Robolectric](https://robolectric.org), without a phone, and the first run
-downloads about 500 MB. They cover the fuel calculations, the reminder and driving-rate calculations, updating the database from versions 1 and 2,
+downloads about 500 MB. They cover the fuel calculations, the reminder and driving-rate calculations, updating the database from versions 1 to 4, the litres estimated from the cost,
 saving and restoring a backup (also from damaged files), the pages of the buyer report (drawn on bitmaps,
 because Robolectric has no `PdfDocument`), and opening every screen in English and Arabic on
 Android 8 and Android 15.

@@ -331,4 +331,9 @@
         <item quantity="many">غير معروف لـ %d صيانة قديمة</item>
         <item quantity="other">غير معروف لـ %d صيانة قديمة</item>
     </plurals>
+    <string name="fuel_type">البنزين</string>
+    <string name="fuel_91">91</string>
+    <string name="fuel_95">95</string>
+    <string name="error_fuel_type">اختر نوع البنزين.</string>
+    <string name="liters_estimated">تقريبًا %1$s للتر. عدّلها إذا المضخة تبيّن اللترات.</string>
 </resources>

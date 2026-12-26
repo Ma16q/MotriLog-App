@@ -29,18 +29,49 @@
                 android:id="@+id/odometerInput"
                 layout="@layout/view_odometer_input" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilLiters"
-                app:suffixText="@string/unit_liter"
-                style="@style/Field"
-                android:hint="@string/hint_liters">
+            <!-- Chosen once for a car, then it starts with the same fuel -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/fuel_type"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="@color/ink_secondary" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etLiters"
-                    android:layout_width="match_parent"
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/groupFuelType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFuel91"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_weight="1"
+                    android:text="@string/fuel_91" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFuel95"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/fuel_95" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/tvFuelTypeError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/error_fuel_type"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/status_overdue"
+                android:visibility="gone" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCost"
@@ -50,6 +81,19 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="numberDecimal" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilLiters"
+                app:suffixText="@string/unit_liter"
+                style="@style/Field"
+                android:hint="@string/hint_liters">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etLiters"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal" />

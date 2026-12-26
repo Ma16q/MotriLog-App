@@ -320,4 +320,9 @@
         <item quantity="one">Not known for %d older service</item>
         <item quantity="other">Not known for %d older services</item>
     </plurals>
+    <string name="fuel_type">Fuel</string>
+    <string name="fuel_91">91</string>
+    <string name="fuel_95">95</string>
+    <string name="error_fuel_type">Choose the fuel.</string>
+    <string name="liters_estimated">About %1$s per litre. Change it if the pump shows the litres.</string>
 </resources>

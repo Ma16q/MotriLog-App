@@ -25,7 +25,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "motrilog.db";
-    static final int DB_VERSION = 4;
+    static final int DB_VERSION = 5;
 
     public static final String T_VEHICLES = "vehicles";
     public static final String T_RECORDS = "maintenance_records";
@@ -68,7 +68,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "color TEXT, "
                 + "current_odometer INTEGER DEFAULT 0, "
                 + "created_at TEXT, "
-                + "monthly_km INTEGER DEFAULT 0)");
+                + "monthly_km INTEGER DEFAULT 0, "
+                + "fuel_type TEXT)");
 
         db.execSQL("CREATE TABLE " + T_RECORDS + " ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -120,6 +121,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 4) {
             db.execSQL("ALTER TABLE " + T_RECORDS + " ADD COLUMN recorded_on TEXT");
         }
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE " + T_VEHICLES + " ADD COLUMN fuel_type TEXT");
+            if (oldVersion >= 3) db.execSQL("ALTER TABLE " + T_FUEL + " ADD COLUMN fuel_type TEXT");
+        }
     }
 
     private void createFuelTable(SQLiteDatabase db) {
@@ -130,7 +135,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "odometer INTEGER NOT NULL, "
                 + "liters REAL NOT NULL, "
                 + "cost REAL NOT NULL, "
-                + "full_tank INTEGER NOT NULL DEFAULT 1)");
+                + "full_tank INTEGER NOT NULL DEFAULT 1, "
+                + "fuel_type TEXT)");
         db.execSQL("CREATE INDEX idx_fuel_vehicle ON " + T_FUEL + "(vehicle_id)");
     }
 
@@ -181,6 +187,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put("color", v.color);
         cv.put("current_odometer", v.currentOdometer);
         cv.put("monthly_km", v.monthlyKm);
+        cv.put("fuel_type", v.fuelType);
         if (v.createdAt != null) cv.put("created_at", v.createdAt);
         return cv;
     }
@@ -196,6 +203,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.currentOdometer = c.getLong(c.getColumnIndexOrThrow("current_odometer"));
         v.createdAt = c.getString(c.getColumnIndexOrThrow("created_at"));
         v.monthlyKm = c.getInt(c.getColumnIndexOrThrow("monthly_km"));
+        v.fuelType = c.getString(c.getColumnIndexOrThrow("fuel_type"));
         return v;
     }
 
@@ -293,6 +301,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (old != null) removeOdometerReading(old.vehicleId, old.odometer, old.fillDate);
     }
 
+    /** The fuel the next fill-up of this vehicle starts with. */
+    public void setVehicleFuelType(long vehicleId, String fuelType) {
+        ContentValues cv = new ContentValues();
+        cv.put("fuel_type", fuelType);
+        getWritableDatabase().update(T_VEHICLES, cv, "id = ?", args(vehicleId));
+    }
+
+    /** SAR per litre at the newest fill-up of this fuel on any vehicle, or 0 when there is none. */
+    public double getLastPricePerLiter(String fuelType) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT cost / liters FROM " + T_FUEL
+                + " WHERE fuel_type = ? AND liters > 0 AND cost > 0 ORDER BY fill_date DESC, id DESC LIMIT 1",
+                new String[]{fuelType})) {
+            return c.moveToFirst() ? c.getDouble(0) : 0;
+        }
+    }
+
     public FuelEntry getFuelEntry(long id) {
         try (Cursor c = getReadableDatabase().query(T_FUEL, null, "id = ?", args(id), null, null, null)) {
             return c.moveToFirst() ? readFuelEntry(c) : null;
@@ -317,6 +341,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put("liters", f.liters);
         cv.put("cost", f.cost);
         cv.put("full_tank", f.fullTank ? 1 : 0);
+        cv.put("fuel_type", f.fuelType);
         return cv;
     }
 
@@ -329,6 +354,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         f.liters = c.getDouble(c.getColumnIndexOrThrow("liters"));
         f.cost = c.getDouble(c.getColumnIndexOrThrow("cost"));
         f.fullTank = c.getInt(c.getColumnIndexOrThrow("full_tank")) == 1;
+        f.fuelType = c.getString(c.getColumnIndexOrThrow("fuel_type"));
         return f;
     }
 
